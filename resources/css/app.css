@@ -1,0 +1,210 @@
+@import 'tailwindcss';
+@import './welcome.css';
+@import './app-ui.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --color-indigo-50: #f0f0fa;
+    --color-indigo-100: #e2e4f4;
+    --color-indigo-200: #c6cbe8;
+    --color-indigo-300: #9ba5d6;
+    --color-indigo-400: #6d7cbb;
+    --color-indigo-500: #42569d;
+    --color-indigo-600: #263c86;
+    --color-indigo-700: #111d5e;
+    --color-indigo-800: #101951;
+    --color-indigo-900: #0e1645;
+    --color-indigo-950: #0a102f;
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+@layer components {
+    .admin-label {
+        @apply mb-2 block text-sm font-medium text-slate-700;
+    }
+
+    .admin-input {
+        @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-indigo-500 focus:outline-2 focus:outline-indigo-200 read-only:bg-slate-50;
+    }
+
+    .admin-table {
+        @apply w-full text-left text-sm;
+    }
+
+    .admin-table th {
+        @apply border-b border-slate-200 px-3 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500;
+    }
+
+    .admin-table td {
+        @apply border-b border-slate-100 px-3 py-4 align-top;
+    }
+
+    .admin-table tbody tr:last-child td {
+        @apply border-b-0;
+    }
+
+    .dashboard-panel {
+        @apply mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm;
+    }
+
+    .dashboard-link {
+        @apply rounded text-indigo-700 underline decoration-indigo-200 underline-offset-4 transition-colors hover:text-indigo-900 hover:decoration-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600;
+    }
+
+    .dashboard-button {
+        @apply inline-block rounded-lg bg-indigo-700 px-5 py-3 font-medium text-white transition-colors hover:bg-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600;
+    }
+
+    .explanation {
+        @apply relative inline-flex max-w-full rounded align-middle focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-500;
+    }
+
+    .explanation-text {
+        @apply invisible absolute bottom-full left-0 z-30 mb-2 w-64 max-w-[75vw] rounded-lg bg-slate-900 px-3 py-2 text-left text-xs leading-relaxed font-normal text-white opacity-0 shadow-lg transition-opacity;
+    }
+
+    .explanation:hover > .explanation-text,
+    .explanation:focus-within > .explanation-text {
+        @apply visible opacity-100;
+    }
+
+    .score-tile {
+        @apply rounded-lg border border-slate-100 bg-slate-50 px-4 py-3 transition-colors hover:border-indigo-200 hover:bg-indigo-50;
+    }
+
+    .career-carousel {
+        container-type: inline-size;
+    }
+
+    .career-carousel-track {
+        --career-card-width: min(80cqw, 22rem);
+        @apply relative flex items-stretch gap-4 overflow-x-auto;
+        padding-block: 3rem 1.5rem;
+        padding-inline: calc((100cqw - var(--career-card-width)) / 2);
+        scroll-snap-type: x mandatory;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+    }
+
+    .career-carousel-track::-webkit-scrollbar {
+        display: none;
+    }
+
+    .career-card {
+        @apply rounded-xl border border-slate-200 bg-white p-5 transition-shadow hover:shadow-md;
+    }
+
+    .career-carousel-track > .career-card {
+        @apply flex min-h-96 flex-col rounded-2xl border-2 shadow-sm;
+        flex: 0 0 var(--career-card-width);
+        scroll-snap-align: center;
+        transition: translate 180ms ease, box-shadow 180ms ease;
+    }
+
+    .career-carousel-track > .career-card:hover,
+    .career-carousel-track > .career-card:focus-within {
+        @apply -translate-y-2 shadow-lg;
+    }
+
+    .career-carousel-track > .career-card[data-career-rank='1'] {
+        @apply order-2 border-indigo-400 bg-indigo-50/60 shadow-indigo-100;
+    }
+
+    .career-carousel-track > .career-card[data-career-rank='1'] .rank-badge {
+        @apply bg-indigo-700 text-white;
+    }
+
+    .career-carousel-track > .career-card[data-career-rank='2'] {
+        @apply order-1 border-slate-300;
+    }
+
+    .career-carousel-track > .career-card[data-career-rank='2'] .rank-badge {
+        @apply bg-slate-200 text-slate-800;
+    }
+
+    .career-carousel-track > .career-card[data-career-rank='3'] {
+        @apply order-3 border-amber-200;
+    }
+
+    .career-carousel-track > .career-card[data-career-rank='3'] .rank-badge {
+        @apply bg-amber-100 text-amber-900;
+    }
+
+    .career-carousel-track .career-card-heading {
+        @apply flex-col;
+    }
+
+    .career-carousel-track .career-card-mapping {
+        @apply mt-auto pt-6;
+    }
+
+    .career-carousel-controls {
+        @apply mt-2 flex items-center justify-center gap-4;
+    }
+
+    .career-carousel-button {
+        @apply flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-indigo-700 transition-colors hover:border-indigo-300 hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-default disabled:opacity-30;
+    }
+
+    @media (width >= 48rem) {
+        .career-carousel-track {
+            --career-card-width: calc((100cqw - 2rem) / 3);
+            padding-inline: 0;
+            justify-content: center;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .career-carousel-track > .career-card:hover,
+        .career-carousel-track > .career-card:focus-within {
+            translate: none;
+        }
+    }
+
+    .career-title-link {
+        @apply text-indigo-800 underline decoration-indigo-200 underline-offset-4 hover:decoration-indigo-800;
+    }
+
+    .rank-badge {
+        @apply inline-block rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-800;
+    }
+
+    .fit-badge {
+        @apply inline-block rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700;
+    }
+
+    .information-section {
+        @apply rounded-xl border border-slate-200 bg-white;
+    }
+
+    .career-detail {
+        @apply rounded-lg border border-slate-200;
+    }
+
+    .information-summary {
+        @apply flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg p-6 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500;
+    }
+
+    .information-summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .disclosure-arrow {
+        @apply shrink-0 text-2xl font-light text-slate-500 transition-transform;
+    }
+
+    details[open] > summary > .disclosure-arrow {
+        @apply rotate-45;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition-duration: 0s !important;
+    }
+}

@@ -1,0 +1,165 @@
+﻿"Candidate ID","eMASCO Code","eMASCO Career Title","O*NET-SOC Code","O*NET Occupation","R","I","A","S","E","C","RIASEC Top 3","Job scope"
+"IT001","2512-01","Software Developer","15-1252.00","Software Developers","3.61","6.05","2.37","1.81","1.87","5.62","ICR","Software Developer designs, develops, tests, and maintains a software application or IT system to meet organisational or client needs. They translate business and technical requirements into functional software solutions, including web, enterprise, and database applications, and ensure systems operate efficiently, securely, and are continuously updated. Their work often involves collaborating with stakeholders, configuring and integrating applications, and providing ongoing support to optimise performance across various platforms and technologies.
+
+Tasks / duties
+- Gather and analyse business, technical, and user requirements to develop functional software solutions.
+- Design, develop, and maintain software applications, systems, and databases according to specifications and development standards.
+- Write, review, and optimise code using appropriate programming languages, frameworks, and development tools.
+- Conduct testing, debugging, and validation to ensure software functionality, performance, and reliability.
+- Integrate software applications with other systems to ensure compatibility, security, and data integrity.
+- Prepare and maintain technical documentation, program specifications, and user guidance materials.
+- Provide technical support and guidance for software applications and system usage.
+- Analyse software systems and workflows, identify inefficiencies, and implement improvements.
+- Collaborate with developers, engineers, and business stakeholders to support software development and system integration.
+- Monitor software and system performance, and apply updates and enhancements as required."
+"IT002","2513-01","Website Developer","15-1254.00","Web Developers","2.98","5.01","3.13","2.22","2.96","5.03","CIA","Website Developer designs, develops, and maintains a website or web application, combining both visual design and technical development skills. They are responsible for creating a functional, user-friendly, and visually appealing digital platform, working on front-end interfaces and back-end systems, integrating multimedia elements, ensuring cross-device compatibility, optimising performance, and collaborating with teams to implement features and resolve technical issues.
+
+Tasks / duties
+- Write code for websites and web applications following best practices.
+- Design and develop responsive website layouts, user interfaces, and front-end components for cross-device compatibility.
+- Develop back-end services, databases, and application programming interface (API) integrations to support website and web application functionality.
+- Analyse project requirements and collaborate with designers, content teams, and other stakeholders to implement website features.
+- Build scalable and maintainable websites and web applications.
+- Conduct testing, debugging, and cross-platform optimisation to ensure website and web application performance and functionality.
+- Maintain websites and web applications through updates, security checks, and performance optimisation.
+- Integrate multimedia elements such as animations, images, audio, and video into websites and web applications.
+- Collaborate with technical teams on web hosting, security, and backup arrangements for websites and web applications."
+"IT003","2519-01","Systems Tester","15-1253.00","Software Quality Assurance Analysts and Testers","3.80","5.76","1.69","1.53","1.57","5.67","ICR","Systems Tester develops and executes tests to ensure software and systems meet functional, technical, and business requirements before release. They design and implement test plans, identify and document defects, assess performance and reliability, and work closely with development and product teams to resolve issues. This role covers both manual and automated testing, contributing to the quality, security, and overall stability of software applications and platforms.
+
+Tasks / duties
+- Design and document test plans, test cases, and test scripts based on functional, technical, and business requirements.
+- Execute manual and automated tests to validate software, application, and system functionality.
+- Configure and maintain software and test environments for testing activities.
+- Identify, log, track, and manage software defects using bug tracking tools.
+- Collaborate with developers and stakeholders to resolve defects and improve system quality.
+- Conduct regression, integration, performance, and security testing to ensure system stability, reliability, and compliance.
+- Analyse test results and identify issues for troubleshooting and resolution.
+- Prepare and maintain testing documentation, reports, and defect records."
+"IT004","2511-05","Systems Analyst","15-1211.00","Computer Systems Analysts","3.27","6.39","1.98","1.91","2.23","5.93","ICR","Systems Analyst is responsible for analysing business, technical, and data processing requirements to design, develop, and maintain an IT system or application that supports organisational operations. They gather and document user and system requirements, evaluate complex system and network issues, implement system modifications, and test new functionalities to ensure solutions are efficient, reliable, and aligned with business objectives. The role also includes integrating specialised platforms, such as e-commerce systems, with internal applications to enhance performance, usability, and operational productivity.
+
+Tasks / duties
+- Gather and document business and user requirements through stakeholder discussions, interviews, and workshops.
+- Analyse existing information systems, workflows, business processes, IT requirements, procedures, and user problems to identify issues and determine appropriate system solutions.
+- Prepare detailed system documentation and program specifications for software developers.
+- Collaborate with developers, testers, user experience (UX) teams, and business users to design and implement system solutions.
+- Develop and recommend improvements or enhancements to current or future information systems.
+- Conduct system testing, including user acceptance testing, to ensure solutions meet requirements.
+- Support system integration with other platforms such as Enterprise Resource Planning (ERP), Customer Relationship Management (CRM), or e-commerce systems.
+- Monitor system performance after implementation and coordinate system modifications or improvements to enhance reliability and efficiency."
+"IT005","2512-02","Information Technology Systems Architect","15-1299.08","Computer Systems Engineers/Architects","4.10","5.46","1.88","2.10","3.03","5.76","CIR","Information Technology Systems Architect designs, develops, and implements a robust and scalable IT system that supports an organisation’s strategic objectives. They create system architectures, components, modules, and interfaces, evaluate existing infrastructure, and ensure that all technological systems operate cohesively. They also provide guidance on technology planning and are consulted during major transformation initiatives to align systems with current and future business needs.
+
+Tasks / duties
+- Analyse business and technical needs to develop system architecture solutions that support organisational strategic objectives.
+- Design system architecture, including software, hardware, network, data, component, module, and interface structures.
+- Evaluate existing infrastructure and emerging technologies to support scalable, integrated, and future-ready systems.
+- Provide architectural oversight for the implementation, integration, and validation of system solutions.
+- Research and assess system and infrastructure requirements to support architecture planning and solution design.
+- Collaborate with stakeholders and technical teams during transformation initiatives to ensure alignment with business needs.
+- Consult with engineering teams to assess hardware and software interfaces for cohesive system operation.
+- Maintain architecture documentation, frameworks, and updates to support system planning and continuity."
+"IT006","1511-07","Information Technology Project Manager","15-1299.09","Information Technology Project Managers","1.73","3.87","1.77","2.67","5.91","5.31","ECI","Information Technology Project Manager plans, executes, and oversees IT projects to achieve defined objectives within budget and on schedule. They develop and maintain project proposals detailing objectives, technologies, systems, timelines, funding, and staffing, while coordinating cross-functional teams, managing resources, mitigating risks, and communicating with stakeholders to ensure successful project delivery.
+
+Tasks / duties
+- Define project scope, objectives, and deliverables for information technology (IT) projects.
+- Develop detailed IT project plans, including schedules, budgets, and resource requirements.
+- Allocate resources and manage project expenditures to ensure cost control.
+- Lead and coordinate cross-functional teams involved in IT project delivery.
+- Monitor project progress and implement corrective actions to ensure timely completion.
+- Identify and manage project risks, including the implementation of mitigation strategies.
+- Ensure the security and integrity of IT systems throughout the project lifecycle.
+- Evaluate technology solutions and recommend improvements to support project objectives.
+- Communicate project status to stakeholders and conduct post-project evaluations."
+"IT007","2521-02","Database Administrator","15-1242.00","Database Administrators","2.83","4.83","1.20","2.29","2.94","6.61","CIE","Database Administrator designs, implements, and maintains a database to ensure reliable, secure, and efficient storage and retrieval of information. They manage database performance, integrity, and security, and are responsible for troubleshooting, updating, and optimising systems to maintain data availability and consistency.
+
+Tasks / duties
+- Design, implement, and maintain database structures to meet system and application requirements.
+- Monitor database performance and optimise queries and operations to ensure efficiency and reliability.
+- Ensure data security through access controls, security protocols, and compliance with regulatory standards.
+- Perform regular backups and develop recovery strategies to safeguard data.
+- Develop and enforce data administration policies, standards, and documentation.
+- Collaborate with development teams to support application integration and performance.
+- Design and develop scalable database architectures for business information systems.
+- Coordinate database operations to maintain data consistency, accuracy, and operational efficiency."
+"IT008","2524-01","Data Scientist","15-2051.00","Data Scientists","2.17","6.98","2.61","1.66","1.71","5.39","ICA","Data Scientist collects, manages and analyses large volumes of structured and unstructured data to generate evidence-based insights that support organisational and strategic decision-making. They develop and apply statistical models, analytical methods and machine learning techniques to identify patterns, trends and relationships within complex datasets, ensuring data quality and consistency. They translate analytical findings into clear insights and recommendations to improve business performance, processes and strategic outcomes across functions.
+
+Tasks / duties
+- Extract, integrate, clean, transform, and enrich data from multiple sources to build high-quality datasets.
+- Validate and perform quality control on data to ensure accuracy and usability.
+- Analyse data to identify trends, patterns, and anomalies to support decision-making.
+- Develop, implement, and deploy predictive models and analytical solutions.
+- Design and maintain dashboards, visual reports, and documentation of data sources, methodologies, and models.
+- Collaborate with cross-functional teams to align data strategies with business objectives.
+- Apply analytical insights to propose innovative uses of data to improve business outcomes."
+"IT009","2543-07","Business Intelligence Analyst","15-2051.01","Business Intelligence Analysts","1.24","5.41","1.93","1.85","4.42","5.79","CIE","Business Intelligence Analyst studies industry trends and organisational operations to identify opportunities for improvement, particularly in processes, supply chains, and sales. They gather, analyse, and visualise data to produce actionable insights that inform strategic planning, define key performance indicators, and guide decision-making. Their work includes assessing and optimising business processes, developing dashboards and reports, and ensuring data collection and operational systems are accurate, reliable, and aligned with organisational objectives.
+
+Tasks / duties
+- Collect, analyse, and visualise data from multiple sources to support business decisions.
+- Develop and maintain interactive dashboards and reports using business intelligence (BI) and visualisation tools.
+- Identify trends, patterns, and insights to inform business strategy.
+- Translate complex data into clear, actionable recommendations for stakeholders.
+- Analyse business processes and workflows, and design improvements aligned with business goals.
+- Collaborate with information technology (IT) and business teams to define requirements and support process integration.
+- Automate recurring data collection and reporting processes to improve efficiency and reliability.
+- Monitor key performance indicators (KPIs) and other performance metrics to evaluate process and workflow effectiveness.
+- Document processes, prepare visual diagrams, and provide support for process updates."
+"IT010","2531-04","Cybersecurity Analyst","15-1212.00","Information Security Analysts","3.56","5.40","1.34","2.11","2.85","6.08","CIR","Cybersecurity Analyst roles involve protecting an organisation’s computer systems, networks, and data from cyber threats by identifying vulnerabilities, monitoring security systems, and responding to incidents. They develop, implement, and maintain IT governance, risk, and compliance policies and frameworks, conduct risk assessments and audits, and design measures to safeguard sensitive information while supporting disaster recovery and overall information security strategies.
+
+Tasks / duties
+- Support the development and implementation of cybersecurity policies, procedures, and controls.
+- Monitor and analyse network traffic and Information Technology (IT) systems to detect, assess, and respond to security threats.
+- Identify, assess, and mitigate cybersecurity risks and vulnerabilities through vulnerability assessments and analysis.
+- Investigate cybersecurity incidents and breaches to determine causes and impacts.
+- Manage and utilise security tools and systems to support threat detection and prevention.
+- Collaborate with IT teams to support secure system operations and cybersecurity initiatives.
+- Maintain and update security documentation, compliance records, and operational reports.
+- Analyse threat intelligence and stay informed on emerging cybersecurity threats, trends, and best practices."
+"IT011","2531-02","Digital Forensic Specialist","15-1299.06","Digital Forensics Analysts","3.20","6.11","1.69","1.65","2.71","6.03","ICR","Digital Forensic Specialist retrieves, examines, and analyses information from a computer or digital storage device to support an investigation of a cyber incident, policy violation, or insider threat. They identify, preserve, and recover digital evidence, maintain the chain of custody, and provide findings to legal, compliance, or HR teams. Their work also contributes to strengthening cybersecurity by uncovering vulnerabilities and enhancing threat detection.
+
+Tasks / duties
+- Acquire, preserve, and analyse data from digital devices in accordance with forensic standards and chain of custody requirements.
+- Investigate cybersecurity incidents, including security breaches, malware infections, and data leaks, and support incident response activities.
+- Collect, examine, and interpret digital evidence related to cyber incidents or crimes involving Information Technology (IT) systems and networks.
+- Perform specialised forensic analysis of digital and cybersecurity data to determine causes, impacts, and evidential value.
+- Prepare detailed forensic reports and documentation for internal review and legal proceedings.
+- Collaborate with legal and compliance teams to ensure proper handling of digital evidence and adherence to regulatory requirements."
+"IT012","2531-06","Security Infrastructure Engineer","15-1299.05","Information Security Engineers","4.30","5.54","1.33","1.83","2.66","6.06","CIR","Security Infrastructure Engineer plans, designs, implements and maintains an organisation’s information security infrastructure to protect networks, systems and data from cyber threats. The role conducts security assessments, identifies vulnerabilities, and deploys appropriate controls to safeguard digital assets, while continuously monitoring systems and responding to security incidents. It also ensures that security measures comply with organisational policies and relevant regulatory or industry standards.
+
+Tasks / duties
+- Design, implement, and maintain security controls and measures for Information Technology (IT) systems and infrastructure.
+- Develop, implement, and enforce information security policies, standards, and protocols.
+- Monitor networks and systems to detect, analyse, and respond to security threats and incidents.
+- Manage and configure security infrastructure, including firewalls, intrusion detection systems, and endpoint protection tools.
+- Conduct vulnerability assessments, penetration testing, and risk analysis to identify and address security weaknesses.
+- Investigate cybersecurity incidents to determine root causes and implement corrective actions.
+- Collaborate with IT and cross-functional teams to integrate security best practices into systems and processes.
+- Analyse threat intelligence and emerging cybersecurity risks to support security improvements and system resilience."
+"IT013","3513-01","Computer Network Technician","15-1231.00","Computer Network Support Specialists","4.38","4.61","1.00","2.28","2.64","5.45","CIR","Computer Network Technician is responsible for the installation, configuration, maintenance, and troubleshooting of an organisation’s network infrastructure. They ensure network security, monitor performance, optimise system capacity, and resolve connectivity issues to support continuous and efficient operations. The role involves working with hardware and software components, assisting IT teams, and implementing upgrades and security measures to maintain reliable and secure network services.
+
+Tasks / duties
+- Design, install, and maintain local area networks (LAN), wide area networks (WAN), and related systems, including documentation, inventory management, and system upgrades.
+- Monitor network performance, troubleshoot connectivity, hardware, and software issues, and implement optimisations.
+- Install, configure, and upgrade network hardware, software, and cabling.
+- Implement and maintain network security measures.
+- Provide technical support and guidance to users on network-related issues.
+- Collaborate with Information Technology (IT) teams and network architects on network deployments, migrations, and optimisations."
+"IT014","3512-01","Computer Help Desk Technician","15-1232.00","Computer User Support Specialists","4.13","3.77","1.00","3.31","2.36","6.02","CRI","Computer Help Desk Technician provides first-level technical support to end users by diagnosing and resolving hardware, software, and network-related issues to ensure continuity of operations. They respond to service requests through various communication channels, guide users through troubleshooting steps, install and configure equipment and applications, and maintain accurate records of incidents and resolutions. Complex issues are escalated to higher-level support, and they may also provide system configuration, data support, and user assistance for specialised applications as required.
+
+Tasks / duties
+- Serve as the first point of contact for technical support via phone, email, or chat.
+- Troubleshoot and resolve hardware, software, and network issues, including accounting software, and perform minor maintenance and repairs.
+- Install, configure, and maintain computer systems, software applications, and peripherals.
+- Document incidents, solutions, and support processes in helpdesk ticketing systems.
+- Escalate unresolved or complex issues to higher-level support teams.
+- Assist users in basic operations and software usage.
+- Manage user accounts, including password resets and access permissions."
+"IT015","2543-01","Web Designer","15-1255.00","Web and Digital Interface Designers","2.59","4.88","4.48","2.20","3.13","4.40","IAC","Web Designer designs and develops the visual layout and user interface of websites to ensure they are functional, accessible, and aligned with organisational branding. They plan and implement page structures, navigation systems, and interactive elements, and test websites to ensure compatibility and usability across different browsers and devices. They are responsible for overseeing the design process from concept through to deployment, ensuring an effective and consistent user experience.
+
+Tasks / duties
+- Develop original website design concepts to enhance usability and aesthetics.
+- Create wireframes, user flows, storyboards, and site maps to define website structure and navigation.
+- Execute visual user interface design from concept through to final implementation.
+- Collaborate with developers and stakeholders to ensure design alignment with technical requirements and project objectives.
+- Develop and maintain detailed user interface specifications and design documentation.
+- Conduct user research and usability testing, and refine interfaces based on findings.
+- Ensure website designs are responsive and compatible across devices and screen sizes.
+- Present design concepts and outputs to stakeholders and refine designs based on feedback."
