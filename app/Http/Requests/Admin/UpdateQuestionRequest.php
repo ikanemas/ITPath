@@ -1,0 +1,19 @@
+<?php
+
+namespace App\Http\Requests\Admin;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class UpdateQuestionRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user()?->can('access-admin') ?? false;
+    }
+
+    /** @return array<string, array<int, string>> */
+    public function rules(): array
+    {
+        return ['question_text' => ['required', 'string', 'max:2000']];
+    }
+}
