@@ -1,24 +1,42 @@
 <?php
 
 use App\Services\InformationContent;
+use Illuminate\Support\Str;
 use Livewire\Component;
 
 new class extends Component
 {
+    public string $careerSearch = '';
+
     /**
      * @return array{content: array{sections: array, careers: array}}
      */
     public function with(): array
     {
-        return ['content' => app(InformationContent::class)->all()];
+        $content = app(InformationContent::class)->all();
+        $search = trim($this->careerSearch);
+
+        if ($search !== '') {
+            $content['careers'] = array_values(array_filter(
+                $content['careers'],
+                static fn (array $career): bool => Str::contains(implode(' ', [
+                    $career['name'], $career['emasco_title'], $career['onet_soc_code'], $career['emasco_code'],
+                ]), $search, ignoreCase: true),
+            ));
+        }
+
+        return ['content' => $content];
     }
 };
 ?>
 
 <div class="max-w-5xl mx-auto p-6 sm:p-8" data-information-page>
-    <a href="{{ route('dashboard') }}" class="inline-block underline mb-6">Back to dashboard</a>
+    @can('access-user-features')
+        <a href="{{ route('dashboard') }}" class="inline-block underline mb-6">Back to dashboard</a>
+    @endcan
     <h1 class="text-3xl font-bold mb-8">More Information</h1>
 
+    @inject('renderer', 'App\Services\ArticleRenderer')
     <div class="space-y-4">
         @foreach ($content['sections'] as $section)
             <details id="{{ $section['slug'] }}" class="information-section scroll-mt-6" wire:key="information-{{ $section['id'] }}">
@@ -27,14 +45,14 @@ new class extends Component
                     <span class="disclosure-arrow" aria-hidden="true">+</span>
                 </summary>
                 <div class="px-6 pb-6">
-                    <p class="whitespace-pre-line leading-relaxed">{{ $section['body'] }}</p>
+                    <div class="article-content">{!! $renderer->render($section['body']) !!}</div>
 
                 @if ($section['items'])
                     <dl class="grid md:grid-cols-2 gap-4 mt-6">
                         @foreach ($section['items'] as $item)
                             <div class="rounded-lg bg-slate-50 p-4" wire:key="information-{{ $section['id'] }}-item-{{ $loop->index }}">
                                 <dt class="font-semibold mb-2">{{ $item['title'] }}</dt>
-                                <dd>{{ $item['body'] }}</dd>
+                                <dd class="article-content">{!! $renderer->render($item['body']) !!}</dd>
                             </div>
                         @endforeach
                     </dl>
@@ -49,13 +67,18 @@ new class extends Component
             </details>
         @endforeach
 
-        <details id="careers" class="information-section scroll-mt-6">
+        <details id="careers" wire:ignore.self class="information-section scroll-mt-6">
             <summary class="information-summary">
                 <h2 class="text-xl font-semibold">IT career directory <span class="text-sm font-normal text-slate-500">({{ count($content['careers']) }})</span></h2>
                 <span class="disclosure-arrow" aria-hidden="true">+</span>
             </summary>
 
             <div class="space-y-3 px-4 pb-6 sm:px-6">
+                <div class="mb-5">
+                    <label for="career-search" class="admin-label">Search jobs and occupations</label>
+                    <input id="career-search" type="search" wire:model.live.debounce.250ms="careerSearch"
+                        class="admin-input" placeholder="Job title, O*NET code or eMASCO code" maxlength="100">
+                </div>
                 @forelse ($content['careers'] as $career)
                     <details id="career-{{ $career['id'] }}" class="career-detail scroll-mt-6" wire:key="career-detail-{{ $career['id'] }}">
                         <summary class="information-summary">
@@ -107,7 +130,7 @@ new class extends Component
                         </div>
                     </details>
                 @empty
-                    <p class="px-2 text-slate-600">No career details are available yet.</p>
+                    <p role="status" class="px-2 text-slate-600">{{ trim($careerSearch) === '' ? 'No career details are available yet.' : 'No matching careers. Try another title or code.' }}</p>
                 @endforelse
             </div>
         </details>

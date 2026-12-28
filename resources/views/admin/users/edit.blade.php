@@ -1,6 +1,5 @@
 @extends('layouts.admin')
 @section('title', 'Edit user')
-@section('description', 'Update account details and access to administration.')
 @section('content')
     <form method="POST" action="{{ route('admin.users.update', $user) }}" class="dashboard-panel max-w-2xl space-y-5">
         @csrf

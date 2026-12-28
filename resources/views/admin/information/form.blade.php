@@ -1,6 +1,5 @@
 @extends('layouts.admin')
 @section('title', $information->exists ? 'Edit information section' : 'Add information section')
-@section('description', 'Use clear, plain language to help users understand their career interests.')
 @section('content')
     @php
         $isRiasec = $information->slug === 'riasec';
@@ -15,24 +14,19 @@
         @if ($information->exists) @method('PUT') @endif
         <section class="dashboard-panel space-y-5">
             <x-admin-field name="title" label="Section title" :value="$information->title" required maxlength="255" />
-            <x-admin-field name="slug" label="Section link identifier" :value="$information->slug" :readonly="$information->exists" required maxlength="100" placeholder="planning-your-career" />
-            <p class="text-sm text-slate-500">Use lowercase words separated by hyphens. The identifier stays fixed after creation so saved links keep working.</p>
-            <x-admin-field name="body" label="Main content" :value="$information->body" :multiline="true" rows="7" required maxlength="20000" />
+            <x-article-editor id="body" name="body" label="Main content" :value="old('body', $information->body)" :required="true" :limit="20000" :rows="10" />
         </section>
         <section class="dashboard-panel space-y-5">
             <h2 class="text-lg font-semibold">{{ $isRiasec ? 'The six interest areas' : 'Additional details (optional)' }}</h2>
-            <p class="text-sm text-slate-500">{{ $isRiasec ? 'Keep the six area titles and update their explanations below.' : 'Complete the blank row to add a detail. Save to add another, or clear both fields to remove a detail.' }}</p>
+            <p class="text-sm text-slate-500">{{ $isRiasec ? 'Edit each name and explanation. The letters identify the six assessment scores.' : 'Complete the blank row to add a detail. Save to add another, or clear both fields to remove a detail.' }}</p>
             @foreach ($items as $index => $item)
                 <fieldset class="space-y-3 rounded-lg border border-slate-200 p-4">
-                    <legend class="px-1 text-sm font-semibold">Detail {{ $loop->iteration }}</legend>
+                    <legend class="px-1 text-sm font-semibold">{{ $isRiasec ? 'Area '.('RIASEC'[$index] ?? '') : 'Detail '.$loop->iteration }}</legend>
                     <div>
                         <label for="item-title-{{ $index }}" class="admin-label">Title</label>
-                        <input id="item-title-{{ $index }}" name="items[{{ $index }}][title]" value="{{ is_array($item) ? ($item['title'] ?? '') : '' }}" class="admin-input" maxlength="255" @readonly($isRiasec) @required($isRiasec)>
+                        <input id="item-title-{{ $index }}" name="items[{{ $index }}][title]" value="{{ is_string($item['title'] ?? null) ? ($isRiasec ? preg_replace('/ \([RIASEC]\)$/', '', $item['title']) : $item['title']) : '' }}" class="admin-input" maxlength="{{ $isRiasec ? 251 : 255 }}" @required($isRiasec)>
                     </div>
-                    <div>
-                        <label for="item-body-{{ $index }}" class="admin-label">Explanation</label>
-                        <textarea id="item-body-{{ $index }}" name="items[{{ $index }}][body]" rows="3" class="admin-input" maxlength="5000" @required($isRiasec)>{{ is_array($item) ? ($item['body'] ?? '') : '' }}</textarea>
-                    </div>
+                    <x-article-editor id="item-body-{{ $index }}" name="items[{{ $index }}][body]" label="Explanation" :value="$item['body'] ?? ''" :required="$isRiasec" />
                 </fieldset>
             @endforeach
         </section>

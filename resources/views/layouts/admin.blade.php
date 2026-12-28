@@ -22,12 +22,11 @@
                         $isCurrent = $page === 'dashboard' ? request()->routeIs('admin.dashboard') : request()->routeIs('admin.'.$page.'.*');
                     @endphp
                     <a href="{{ route($routeName) }}" @if ($isCurrent) aria-current="page" @endif>
-                        <span class="admin-nav-index" aria-hidden="true">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>{{ $label }}
+                        {{ $label }}
                         <span class="admin-nav-arrow" aria-hidden="true">↗</span>
                     </a>
                 @endforeach
             </nav>
-            <a href="{{ route('dashboard') }}" class="admin-return-link">User dashboard <span aria-hidden="true">↗</span></a>
         </aside>
 
         <div class="admin-workspace">
@@ -45,8 +44,10 @@
             <main id="admin-content" class="admin-content">
                 <header class="app-page-heading">
                     <p class="app-eyebrow">ITPATH ADMINISTRATION</p>
-                    <h1>@yield('title', 'Overview')</h1>
-                    <p>@yield('description')</p>
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <h1>@yield('title', 'Overview')</h1>
+                        @yield('heading-actions')
+                    </div>
                 </header>
                 @if (session('status'))
                     <div role="status" class="app-alert app-alert-success">{{ session('status') }}</div>

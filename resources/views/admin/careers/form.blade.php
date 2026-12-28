@@ -1,6 +1,5 @@
 @extends('layouts.admin')
 @section('title', $career->exists ? 'Edit career' : 'Add career')
-@section('description', 'Changes appear in the career directory and apply to future recommendations.')
 @section('content')
     <form method="POST" action="{{ $career->exists ? route('admin.careers.update', $career) : route('admin.careers.store') }}" class="space-y-6">
         @csrf

@@ -22,7 +22,9 @@ class CareerController extends Controller
             'search' => $search,
             'careers' => Career::query()->with(['interestProfile', 'mapping'])
                 ->when($search !== '', fn (Builder $query): Builder => $query->where(fn (Builder $query): Builder => $query
-                    ->where('name', 'like', '%'.$search.'%')->orWhere('onet_soc_code', 'like', '%'.$search.'%')))
+                    ->where('name', 'like', '%'.$search.'%')
+                    ->orWhere('onet_soc_code', 'like', '%'.$search.'%')
+                    ->orWhereRelation('mapping', 'emasco_code', 'like', '%'.$search.'%')))
                 ->orderBy('name')->paginate(15)->withQueryString(),
         ]);
     }

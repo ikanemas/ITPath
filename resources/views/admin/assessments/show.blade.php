@@ -1,6 +1,5 @@
 @extends('layouts.admin')
 @section('title', 'Assessment #'.$attempt->id)
-@section('description', 'Review the saved assessment for '.$attempt->user->name.'.')
 @section('content')
     <a href="{{ route('admin.assessments.index') }}" class="dashboard-link mb-6 inline-block">Back to assessments</a>
     <section class="dashboard-panel">

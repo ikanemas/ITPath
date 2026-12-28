@@ -1,6 +1,5 @@
 @extends('layouts.admin')
 @section('title', 'Assessments')
-@section('description', 'Review assessment activity, saved scores, and career recommendations.')
 @section('content')
     <form method="GET" action="{{ route('admin.assessments.index') }}" class="mb-6 flex flex-wrap items-end gap-3">
         <div class="min-w-56 flex-1"><x-admin-field name="search" label="Search user name or email" :value="$search" type="search" maxlength="100" /></div>

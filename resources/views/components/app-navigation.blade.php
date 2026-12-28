@@ -4,7 +4,4 @@
             <span class="app-nav-dot" aria-hidden="true"></span>{{ $label }}
         </a>
     @endforeach
-    @can('access-admin')
-        <a class="app-admin-link" href="{{ route('admin.dashboard') }}">Admin dashboard <span aria-hidden="true">↗</span></a>
-    @endcan
 </nav>

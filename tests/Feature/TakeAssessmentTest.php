@@ -82,6 +82,18 @@ test('unanswered questions show validation feedback without completing the asses
     ]);
 });
 
+test('each attempt has its own shuffled question order that survives reloading', function (): void {
+    $this->seed(SFIP60Seeder::class);
+    $user = User::factory()->create();
+    $attempt = Attempt::factory()->for($user)->create();
+    $nextAttempt = Attempt::factory()->for($user)->create();
+
+    $order = Livewire::actingAs($user)->test('take-assessment', ['attempt' => $attempt])->get('questionIds');
+
+    Livewire::test('take-assessment', ['attempt' => $attempt])->assertSet('questionIds', $order);
+    expect(Livewire::test('take-assessment', ['attempt' => $nextAttempt])->get('questionIds'))->not->toBe($order);
+});
+
 test('question order stays stable through validation and the first unanswered displayed question receives focus', function () {
     $this->seed(SFIP60Seeder::class);
     $expectedQuestionIds = SFIP60::orderBy('id')->pluck('id')->all();

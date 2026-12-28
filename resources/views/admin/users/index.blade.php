@@ -1,6 +1,5 @@
 @extends('layouts.admin')
 @section('title', 'Users')
-@section('description', 'Find registered users and manage administrator access.')
 @section('content')
     <form method="GET" action="{{ route('admin.users.index') }}" class="mb-6 flex flex-wrap items-end gap-3">
         <div class="min-w-56 flex-1"><x-admin-field name="search" label="Search by name or email" :value="$search" type="search" maxlength="100" /></div>
@@ -15,7 +14,13 @@
                     <tr>
                         <td class="font-medium">{{ $user->name }}<span class="block text-xs font-normal text-slate-500">{{ $user->email }}</span></td>
                         <td><span class="fit-badge">{{ $user->is_admin ? 'Administrator' : 'User' }}</span></td>
-                        <td><a href="{{ route('admin.assessments.index', ['search' => $user->email]) }}" class="dashboard-link" aria-label="View assessments for {{ $user->name }}">{{ $user->attempts_count }}</a></td>
+                        <td>
+                            @if ($user->is_admin)
+                                -
+                            @else
+                                <a href="{{ route('admin.assessments.index', ['search' => $user->email]) }}" class="dashboard-link" aria-label="View assessments for {{ $user->name }}">{{ $user->attempts_count }}</a>
+                            @endif
+                        </td>
                         <td><a href="{{ route('admin.users.edit', $user) }}" class="dashboard-link" aria-label="Edit {{ $user->name }}">Edit</a></td>
                     </tr>
                 @empty

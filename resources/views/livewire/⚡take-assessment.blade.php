@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Random\Engine\Mt19937;
+use Random\Randomizer;
 
 return new class extends Component
 {
@@ -28,10 +30,10 @@ return new class extends Component
 
         $this->attempt = $attempt;
 
-        $this->questionIds = SFIP60::where('is_active', true)
-            ->inRandomOrder()
-            ->pluck('id')
-            ->all();
+        $randomizer = new Randomizer(new Mt19937($attempt->id));
+        $this->questionIds = $randomizer->shuffleArray(
+            SFIP60::where('is_active', true)->orderBy('id')->pluck('id')->all()
+        );
 
         if ($attempt->status === 'completed') {
             $this->redirectRoute('assessment.result', ['attempt' => $attempt->id]);

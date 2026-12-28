@@ -1,6 +1,5 @@
 @extends('layouts.admin')
 @section('title', 'Edit question')
-@section('description', 'Update the wording of an assessment activity.')
 @section('content')
     <form method="POST" action="{{ route('admin.questions.update', $question) }}" class="dashboard-panel max-w-2xl space-y-5">
         @csrf

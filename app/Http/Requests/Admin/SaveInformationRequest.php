@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class SaveInformationRequest extends FormRequest
@@ -14,7 +15,20 @@ class SaveInformationRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        if (is_array($this->input('items'))) {
+        $section = $this->route('information');
+
+        if ($this->missing('slug')) {
+            $this->merge(['slug' => $section?->slug ?? 'section-'.Str::uuid()]);
+        }
+
+        if ($section?->slug === 'riasec') {
+            foreach (str_split('RIASEC') as $index => $code) {
+                $title = $this->input("items.$index.title");
+                if (is_string($title) && filled($title) && ! preg_match('/\([RIASEC]\)$/', $title)) {
+                    $this->merge(["items.$index.title" => $title." ($code)"]);
+                }
+            }
+        } elseif (is_array($this->input('items'))) {
             $this->merge(['items' => array_values(array_filter(
                 $this->input('items'),
                 static fn (mixed $item): bool => ! is_array($item) || filled($item['title'] ?? null) || filled($item['body'] ?? null),
@@ -47,8 +61,8 @@ class SaveInformationRequest extends FormRequest
         if ($section?->slug === 'riasec') {
             $rules['items'] = ['required', 'array', 'size:6'];
 
-            foreach (['Realistic (R)', 'Investigative (I)', 'Artistic (A)', 'Social (S)', 'Enterprising (E)', 'Conventional (C)'] as $index => $title) {
-                $rules['items.'.$index.'.title'] = ['required', Rule::in([$title])];
+            foreach (str_split('RIASEC') as $index => $code) {
+                $rules["items.$index.title"] = ['required', 'string', 'max:255', "regex:/^.+ \\($code\\)$/u"];
             }
         }
 

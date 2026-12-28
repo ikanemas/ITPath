@@ -1,6 +1,5 @@
 @extends('layouts.admin')
 @section('title', 'Assessment questions')
-@section('description', 'Review question wording while preserving the six interest areas and assessment scoring.')
 @section('content')
     <form method="GET" action="{{ route('admin.questions.index') }}" class="mb-6 flex flex-wrap items-end gap-3">
         <div>

@@ -13,7 +13,7 @@ class InformationContent
     public function all(): array
     {
         return [
-            'sections' => Information::query()->orderBy('id')->get()
+            'sections' => Information::query()->inDisplayOrder()->get()
                 ->map(static fn (Information $section): array => [
                     'id' => $section->id,
                     'slug' => $section->slug,
@@ -64,7 +64,7 @@ class InformationContent
 
         foreach ($items as $item) {
             if (preg_match('/\(([RIASEC])\)$/', $item['title'], $matches)) {
-                $descriptions[$matches[1]] = $item['body'];
+                $descriptions[$matches[1]] = app(ArticleRenderer::class)->plainText($item['body']);
             }
         }
 

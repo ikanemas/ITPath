@@ -44,3 +44,7 @@ window.addEventListener('hashchange', revealInformationSection);
 if (document.readyState !== 'loading') {
     revealInformationSection();
 }
+
+if (document.querySelector('[data-article-editor], [data-section-order]')) {
+    import('./information-editor');
+}

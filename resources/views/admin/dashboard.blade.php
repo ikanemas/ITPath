@@ -1,6 +1,5 @@
 @extends('layouts.admin')
 @section('title', 'Overview')
-@section('description', 'Manage career guidance content and follow assessment activity.')
 @section('content')
     <dl class="mb-8 grid grid-cols-2 gap-4 xl:grid-cols-4">
         @foreach ($stats as $label => $count)

@@ -10,6 +10,7 @@ use Database\Seeders\InformationSeeder;
 use Database\Seeders\OIPSeeder;
 use Database\Seeders\SFIP60Seeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Gate;
 
 uses(LazilyRefreshDatabase::class);
@@ -43,6 +44,7 @@ dataset('admin index pages', [
     'careers' => 'admin.careers.index',
     'questions' => 'admin.questions.index',
     'information' => 'admin.information.index',
+    'information preview' => 'admin.information.preview-page',
 ]);
 
 test('guests must sign in before accessing admin pages', function (string $routeName) {
@@ -69,12 +71,29 @@ test('admin pages render their empty states for administrators', function (strin
     $this->actingAs($admin)->get(route($routeName))->assertOk();
 })->with('admin index pages');
 
-test('only administrators see the admin dashboard link on the user dashboard', function () {
+test('administrators and regular users have separate dashboards', function () {
     $user = User::factory()->create();
     $admin = User::factory()->admin()->create();
 
     $this->actingAs($user)->get(route('dashboard'))->assertDontSee(route('admin.dashboard'), false);
-    $this->actingAs($admin)->get(route('dashboard'))->assertSee(route('admin.dashboard'), false);
+    $this->actingAs($admin)->get(route('dashboard'))->assertRedirect(route('admin.dashboard'));
+    $this->get('/')->assertRedirect(route('admin.dashboard'));
+    $this->get(route('admin.dashboard'))->assertDontSee(route('dashboard'), false);
+});
+
+test('administrators cannot use personal features even with their own attempts', function (): void {
+    $admin = User::factory()->admin()->create();
+    $active = Attempt::factory()->for($admin)->create();
+    $completed = Attempt::factory()->for($admin)->completed()->create();
+
+    $this->actingAs($admin);
+    $this->get(route('chatbot'))->assertForbidden();
+    $this->get(route('history'))->assertForbidden();
+    $this->get(route('information'))->assertForbidden();
+    $this->get(route('assessment.take', $active))->assertForbidden();
+    $this->get(route('assessment.result', $completed))->assertForbidden();
+    $this->post(route('assessment.start'))->assertForbidden();
+    $this->assertDatabaseCount('attempts', 2);
 });
 
 test('new accounts cannot mass assign administrator access', function () {
@@ -97,7 +116,7 @@ test('administrators can open the new information section form', function () {
     $admin = User::factory()->admin()->create();
 
     $this->actingAs($admin)->get(route('admin.information.create'))
-        ->assertSee('Section link identifier')->assertSee('Save section');
+        ->assertDontSee('Section link identifier')->assertSee('Preview')->assertSee('Save section');
 });
 
 test('the RIASEC editor displays the six existing interest areas', function () {
@@ -106,7 +125,7 @@ test('the RIASEC editor displays the six existing interest areas', function () {
     $section = Information::query()->where('slug', 'riasec')->firstOrFail();
 
     $this->actingAs($admin)->get(route('admin.information.edit', $section))
-        ->assertSeeInOrder(['Realistic (R)', 'Investigative (I)', 'Artistic (A)', 'Social (S)', 'Enterprising (E)', 'Conventional (C)']);
+        ->assertSeeInOrder(['Area R', 'Realistic', 'Area I', 'Investigative', 'Area A', 'Artistic', 'Area S', 'Social', 'Area E', 'Enterprising', 'Area C', 'Conventional']);
 });
 
 test('the grant admin command promotes an existing account', function () {
@@ -196,6 +215,17 @@ test('user search is filtered and escapes rendered names', function () {
         ->assertDontSee('Unrelated Person');
 });
 
+test('administrators can filter careers by a partial eMASCO code', function (): void {
+    $this->seed(CareerSeeder::class);
+    $admin = User::factory()->admin()->create();
+    $career = Career::query()->where('onet_soc_code', '15-1252.00')->firstOrFail();
+    $career->mapping()->create(['emasco_code' => '2512-01', 'emasco_title' => 'Software Developer']);
+
+    $this->actingAs($admin)->get(route('admin.careers.index', ['search' => '2512-']))
+        ->assertOk()
+        ->assertViewHas('careers', fn (LengthAwarePaginator $careers): bool => $careers->total() === 1 && $careers->first()->is($career));
+});
+
 test('administrators can create careers with their profile and mapping', function () {
     $admin = User::factory()->admin()->create();
 
@@ -208,7 +238,7 @@ test('administrators can create careers with their profile and mapping', functio
     $this->assertDatabaseHas('mappings', ['career_id' => $career->id, 'emasco_code' => '2512-01']);
 
     $this->get(route('admin.careers.edit', $career))->assertSee('15-1252.00')->assertSee('6.05');
-    $this->get(route('information'))->assertSee('Design and maintain software.');
+    $this->actingAs(User::factory()->create())->get(route('information'))->assertSee('Design and maintain software.');
 });
 
 test('regular users cannot create careers', function () {
@@ -319,18 +349,74 @@ test('question filters reject unknown interest areas', function () {
     $this->actingAs($admin)->get(route('admin.questions.index', ['area' => 'X']))->assertSessionHasErrors('area');
 });
 
+test('the users table links assessment counts only for regular users', function (): void {
+    $admin = User::factory()->admin()->create();
+    $user = User::factory()->create();
+    Attempt::factory()->for($admin)->create();
+
+    $this->actingAs($admin)->get(route('admin.users.index'))
+        ->assertDontSee(route('admin.assessments.index', ['search' => $admin->email]), false)
+        ->assertSee(route('admin.assessments.index', ['search' => $user->email]), false);
+});
+
+test('admins can publish a complete section order to both information pages', function (): void {
+    $first = Information::factory()->create(['title' => 'Planning ahead']);
+    $second = Information::factory()->create(['title' => 'Exploring interests']);
+    $this->actingAs(User::factory()->admin()->create());
+    $this->put(route('admin.information.reorder'), ['order' => [$second->id, $first->id]])
+        ->assertRedirect(route('admin.information.index'));
+    $this->get(route('admin.information.index'))->assertSeeInOrder([$second->title, $first->title]);
+    $this->actingAs(User::factory()->create())->get(route('information'))->assertSeeInOrder([$second->title, $first->title]);
+});
+
+test('section ordering requires an administrator and all current sections', function (): void {
+    $sections = Information::factory()->count(2)->create();
+    $url = route('admin.information.reorder');
+    $this->actingAs(User::factory()->create())->put($url, ['order' => $sections->modelKeys()])->assertForbidden();
+    $this->actingAs(User::factory()->admin()->create())->put($url, ['order' => [$sections->last()->id]])
+        ->assertSessionHasErrors('order');
+    expect(Information::query()->inDisplayOrder()->pluck('id')->all())->toBe($sections->modelKeys());
+});
+
+test('admins can preview saved information and the career directory without user navigation', function (): void {
+    Information::factory()->create(['body' => '**Saved guidance**']);
+    $this->actingAs(User::factory()->admin()->create());
+    $this->get(route('admin.information.index'))->assertSee(route('admin.information.preview-page'), false);
+    $this->get(route('admin.information.preview-page'))
+        ->assertOk()
+        ->assertSee('<strong>Saved guidance</strong>', false)
+        ->assertSee('IT career directory')
+        ->assertSee('Back to sections')
+        ->assertDontSee('Back to dashboard');
+});
+
+test('article previews and published content use safe formatting', function (): void {
+    $body = "**Start here**\n\n- One\n- Two\n\n[Bad link](javascript:alert(1))\n\n<script>alert(1)</script>";
+    $this->actingAs(User::factory()->admin()->create())
+        ->postJson(route('admin.information.preview'), ['body' => $body])
+        ->assertOk()->assertJsonPath('html', fn (string $html): bool => str_contains($html, '<strong>Start here</strong>') && ! str_contains($html, '<script>'));
+
+    Information::factory()->create(['body' => $body, 'items' => [['title' => 'Example', 'body' => '*Details*']]]);
+    $this->actingAs(User::factory()->create())->get(route('information'))
+        ->assertSee('<strong>Start here</strong>', false)
+        ->assertSee('<li>Two</li>', false)
+        ->assertSee('<em>Details</em>', false)
+        ->assertDontSee('href="javascript:', false)
+        ->assertDontSee('<script>alert(1)</script>', false);
+});
+
 test('administrators can create information sections with optional details', function () {
     $admin = User::factory()->admin()->create();
 
     $this->actingAs($admin)->post(route('admin.information.store'), [
-        'slug' => 'career-planning', 'title' => 'Career planning', 'body' => 'Explore your next steps.',
+        'title' => 'Career planning', 'body' => 'Explore your next steps.',
         'items' => [['title' => 'Try a project', 'body' => 'Build something small.'], ['title' => '', 'body' => '']],
     ])->assertSessionHasNoErrors()->assertRedirect();
 
     $section = Information::query()->sole();
-    expect($section->items)->toBe([['title' => 'Try a project', 'body' => 'Build something small.']]);
+    expect($section->items)->toEqual([['title' => 'Try a project', 'body' => 'Build something small.']]);
     $this->get(route('admin.information.edit', $section))->assertSee('Build something small.');
-    $this->get(route('information'))->assertSee('Explore your next steps.')->assertSee('Try a project');
+    $this->actingAs(User::factory()->create())->get(route('information'))->assertSee('Explore your next steps.')->assertSee('Try a project');
 });
 
 test('administrators can update information content and clear optional details', function () {
@@ -338,7 +424,7 @@ test('administrators can update information content and clear optional details',
     $section = Information::factory()->create(['items' => [['title' => 'Old detail', 'body' => 'Old body']]]);
 
     $this->actingAs($admin)->put(route('admin.information.update', $section), [
-        'slug' => $section->slug, 'title' => 'Updated section', 'body' => 'Updated guidance.',
+        'title' => 'Updated section', 'body' => 'Updated guidance.',
         'items' => [['title' => '', 'body' => '']],
     ])->assertRedirect(route('admin.information.edit', $section));
 
@@ -384,17 +470,19 @@ test('core information sections cannot be deleted', function (string $slug) {
     $this->assertModelExists($section);
 })->with(['riasec', 'understanding-results', 'emasco']);
 
-test('RIASEC area descriptions can be edited while the six area names remain fixed', function () {
+test('RIASEC names and descriptions can be edited while keeping the scoring codes', function () {
     $this->seed(InformationSeeder::class);
     $admin = User::factory()->admin()->create();
     $section = Information::query()->where('slug', 'riasec')->firstOrFail();
     $items = $section->items;
+    $items[0]['title'] = 'Practical';
     $items[0]['body'] = 'Enjoy building practical projects.';
 
     $this->actingAs($admin)->put(route('admin.information.update', $section), [
         'slug' => $section->slug, 'title' => $section->title, 'body' => $section->body, 'items' => $items,
     ])->assertSessionHasNoErrors()->assertRedirect();
 
+    expect($section->fresh()->items[0]['title'])->toBe('Practical (R)');
     expect($section->fresh()->items[0]['body'])->toBe('Enjoy building practical projects.');
 });
 
@@ -403,7 +491,7 @@ test('RIASEC edits cannot remove an area or rename its code', function () {
     $admin = User::factory()->admin()->create();
     $section = Information::query()->where('slug', 'riasec')->firstOrFail();
     $items = $section->items;
-    $items[0]['title'] = 'Changed area';
+    $items[0]['title'] = 'Changed area (I)';
 
     $this->actingAs($admin)->put(route('admin.information.update', $section), [
         'slug' => $section->slug, 'title' => $section->title, 'body' => $section->body, 'items' => $items,

@@ -8,6 +8,7 @@ use Database\Seeders\InformationSeeder;
 use Database\Seeders\MapSeeder;
 use Database\Seeders\OIPSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Livewire\Livewire;
 
 uses(LazilyRefreshDatabase::class);
 
@@ -30,6 +31,25 @@ test('the information page explains all six interest areas and provides the eMAS
         ->assertSee('Malaysia Standard Classification of Occupations')
         ->assertSee('href="https://emasco.mohr.gov.my/"', false)
         ->assertSee('href="'.route('dashboard').'"', false);
+});
+
+test('the directory filters career and occupation titles and codes and restores all careers when cleared', function (): void {
+    $this->seed([CareerSeeder::class, MapSeeder::class]);
+
+    $directory = Livewire::actingAs(User::factory()->create())->test('information')
+        ->assertSee('Search jobs and occupations');
+
+    foreach ([' web dev ', 'WEBSITE DEV', '15-1254', '2513-01'] as $search) {
+        $directory->set('careerSearch', $search)
+            ->assertSee('Web Developers')
+            ->assertDontSee('Software Developers');
+    }
+
+    $directory->set('careerSearch', 'nonexistent job')
+        ->assertSee('No matching careers')
+        ->set('careerSearch', '')
+        ->assertSee('Software Developers')
+        ->assertSee('Web Developers');
 });
 
 test('the career directory displays every career with its saved job scope codes and profile', function () {
