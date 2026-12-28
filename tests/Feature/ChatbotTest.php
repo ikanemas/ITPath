@@ -1047,3 +1047,30 @@ test('an ASE profile with only negative career correlations sends no suitable re
     expect(Recommendation::where('attempt_id', $attempt->id)->pluck('fit_category')->unique()->all())->toBe(['Not Recommended']);
     $this->get(route('assessment.result', $attempt))->assertSee('No suitable career recommendations are available.');
 });
+
+it('passes the chatbot smoke test after a complete Gemini reply', function () {
+    fakeGeminiReply('Software developer');
+
+    $this->artisan('chatbot:smoke-test')->assertSuccessful();
+
+    Http::assertSentCount(1);
+});
+
+it('fails the chatbot smoke test when the API key is missing', function () {
+    config(['services.gemini.key' => null]);
+
+    $this->artisan('chatbot:smoke-test')
+        ->expectsOutput('The Gemini API key is not configured.')
+        ->assertFailed();
+
+    Http::assertNothingSent();
+});
+
+it('fails the chatbot smoke test when Gemini is unreachable', function () {
+    Sleep::fake();
+    Http::fake(['*' => Http::failedConnection()]);
+
+    $this->artisan('chatbot:smoke-test')
+        ->expectsOutput('Could not connect to Gemini. Check network access and try again.')
+        ->assertFailed();
+});
