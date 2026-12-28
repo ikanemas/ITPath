@@ -11,7 +11,7 @@ use Livewire\Component;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
 
-return new class extends Component
+new class extends Component
 {
     public Attempt $attempt;
 

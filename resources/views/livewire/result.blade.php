@@ -3,7 +3,7 @@
 use App\Models\Attempt;
 use Livewire\Component;
 
-return new class extends Component
+new class extends Component
 {
     public Attempt $attempt;
 

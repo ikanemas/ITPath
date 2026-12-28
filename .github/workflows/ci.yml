@@ -87,5 +87,8 @@ jobs:
       - name: Run database migrations
         run: php artisan migrate --no-interaction
 
+      - name: Cache Blade views
+        run: php artisan view:cache --no-interaction
+
       - name: Run automated tests
         run: vendor/bin/pest --compact
