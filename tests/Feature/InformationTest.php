@@ -67,7 +67,7 @@ test('the career directory displays every career with its saved job scope codes 
         ->assertSee('href="https://www.onetonline.org/link/summary/15-1252.00"', false)
         ->assertSee('Career interest profile')
         ->assertSee('6.05')
-        ->assertDontSee('Job scope not available yet.');
+        ->assertSee('Job scope not available yet.');
 
     foreach (Career::all() as $listedCareer) {
         $response->assertSee($listedCareer->name);

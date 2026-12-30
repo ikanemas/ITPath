@@ -24,7 +24,7 @@ class CareerSeedData
     public function __construct(private ?string $path = null) {}
 
     /**
-     * @return list<array{onet_soc_code: string, name: string, emasco_code: string, emasco_title: string, realistic: string, investigative: string, artistic: string, social: string, enterprising: string, conventional: string, description?: ?string}>
+     * @return list<array{onet_soc_code: string, name: string, emasco_code: string, emasco_title: string, realistic: string, investigative: string, artistic: string, social: string, enterprising: string, conventional: string, description?: ?string, source_reference?: string, mapping_notes?: string}>
      */
     public function rows(): array
     {
@@ -81,6 +81,15 @@ class CareerSeedData
                 $rows[$rowNumber]['description'] = $description === '' ? null : $description;
                 $attributes["rows.{$rowNumber}.description"] = "CSV row {$rowNumber} (Job scope)";
             }
+
+            foreach (['Source reference' => 'source_reference', 'Mapping notes' => 'mapping_notes'] as $header => $field) {
+                $value = trim((string) ($record[$header] ?? ''));
+
+                if ($value !== '') {
+                    $rows[$rowNumber][$field] = $value;
+                    $attributes["rows.{$rowNumber}.{$field}"] = "CSV row {$rowNumber} ({$header})";
+                }
+            }
         }
 
         $rules = [
@@ -90,6 +99,8 @@ class CareerSeedData
             'rows.*.emasco_code' => ['required', 'regex:/^\d{4}-\d{2}$/'],
             'rows.*.emasco_title' => ['required', 'string', 'max:255'],
             'rows.*.description' => ['nullable', 'string'],
+            'rows.*.source_reference' => ['sometimes', 'string', 'max:255'],
+            'rows.*.mapping_notes' => ['sometimes', 'string'],
         ];
 
         foreach (['realistic', 'investigative', 'artistic', 'social', 'enterprising', 'conventional'] as $field) {

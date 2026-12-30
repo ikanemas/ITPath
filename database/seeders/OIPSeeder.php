@@ -26,7 +26,7 @@ class OIPSeeder extends Seeder
                     'social' => $profile['social'],
                     'enterprising' => $profile['enterprising'],
                     'conventional' => $profile['conventional'],
-                    'source_reference' => 'O*NET Interests dataset',
+                    'source_reference' => $profile['source_reference'] ?? 'O*NET Interests dataset',
                 ],
             );
         }

@@ -14,7 +14,7 @@ uses(LazilyRefreshDatabase::class);
 /**
  * @param  list<list<string>>  $rows
  */
-function useCareerSeedCsv(array $rows, bool $includeJobScopes = false): void
+function useCareerSeedCsv(array $rows, bool $includeJobScopes = false, bool $includeMetadata = false): void
 {
     Storage::fake('local');
     $stream = fopen('php://temp', 'r+');
@@ -22,6 +22,11 @@ function useCareerSeedCsv(array $rows, bool $includeJobScopes = false): void
 
     if ($includeJobScopes) {
         $headers[] = 'Job scope';
+    }
+
+    if ($includeMetadata) {
+        $headers[] = 'Source reference';
+        $headers[] = 'Mapping notes';
     }
 
     fputcsv($stream, $headers, ',', '"', '');
@@ -36,19 +41,25 @@ function useCareerSeedCsv(array $rows, bool $includeJobScopes = false): void
     app()->instance(CareerSeedData::class, new CareerSeedData(Storage::disk('local')->path('careers.csv')));
 }
 
-test('the spreadsheet CSV seeds all fifteen careers with their interest profiles and mappings', function () {
+test('the spreadsheet CSV seeds all twenty three careers with their interest profiles and mappings without duplicates', function () {
+    $this->seed([CareerSeeder::class, OIPSeeder::class, MapSeeder::class]);
     $this->seed([CareerSeeder::class, OIPSeeder::class, MapSeeder::class]);
 
-    $this->assertDatabaseCount('careers', 15);
-    $this->assertDatabaseCount('oip', 15);
-    $this->assertDatabaseCount('mappings', 15);
+    $this->assertDatabaseCount('careers', 23);
+    $this->assertDatabaseCount('oip', 23);
+    $this->assertDatabaseCount('mappings', 23);
 
     foreach (Career::with(['interestProfile', 'mapping'])->get() as $career) {
         expect($career->is_active)->toBeTrue()
             ->and($career->interestProfile)->not->toBeNull()
-            ->and($career->mapping)->not->toBeNull()
-            ->and($career->description)->toBeString()->not->toBeEmpty()
-            ->toContain("\n\nTasks / duties\n- ");
+            ->and($career->mapping)->not->toBeNull();
+
+        if (in_array($career->onet_soc_code, ['15-1251.00', '11-3021.00'], true)) {
+            expect($career->description)->toBeNull();
+        } else {
+            expect($career->description)->toBeString()->not->toBeEmpty()
+                ->toContain("\n\nTasks / duties\n- ");
+        }
     }
 
     $softwareDeveloper = Career::where('onet_soc_code', '15-1252.00')->firstOrFail();
@@ -67,6 +78,27 @@ test('the spreadsheet CSV seeds all fifteen careers with their interest profiles
         ->and($webDesigner->interestProfile->artistic)->toBe('4.48')
         ->and($webDesigner->mapping->emasco_code)->toBe('2543-01')
         ->and($webDesigner->mapping->emasco_title)->toBe('Web Designer');
+
+    $additions = [
+        ['15-1241.00', 'Computer Network Architects', '2523-01', 'Network Specialist', ['4.04', '5.28', '2.25', '2.17', '3.20', '5.06']],
+        ['15-1241.01', 'Telecommunications Engineering Specialists', '2153-01', 'Telecommunications Engineer', ['4.54', '4.29', '1.90', '2.31', '3.07', '4.95']],
+        ['15-1243.00', 'Database Architects', '2521-01', 'Database Architect', ['2.63', '5.63', '2.16', '1.91', '2.68', '6.12']],
+        ['15-1244.00', 'Network and Computer Systems Administrators', '2522-01', 'Information Systems Officer', ['4.19', '4.04', '1.00', '2.22', '3.46', '6.18']],
+        ['15-1255.01', 'Video Game Designers', '2542-01', 'Game Designer (Digital)', ['2.77', '4.15', '6.38', '2.30', '3.92', '3.85']],
+        ['15-1299.04', 'Penetration Testers', '2531-08', 'Security Consultant', ['3.91', '5.19', '1.31', '1.99', '2.10', '5.18']],
+    ];
+
+    foreach ($additions as [$code, $name, $emascoCode, $emascoTitle, $scores]) {
+        $career = Career::with(['interestProfile', 'mapping'])->where('onet_soc_code', $code)->firstOrFail();
+
+        expect($career->name)->toBe($name)
+            ->and(array_values($career->interestProfile->only(['realistic', 'investigative', 'artistic', 'social', 'enterprising', 'conventional'])))->toBe($scores)
+            ->and($career->interestProfile->source_reference)->toContain('ITPath Development Draft1, Map', 'release unspecified')
+            ->and($career->interestProfile->onet_version)->toBeNull()
+            ->and($career->mapping->emasco_code)->toBe($emascoCode)
+            ->and($career->mapping->emasco_title)->toBe($emascoTitle)
+            ->and($career->mapping->mapping_notes)->toContain('Proposed', 'https://emasco.mohr.gov.my/');
+    }
 });
 
 test('CSV edits update the same linked records without duplicating or clearing unrelated data', function () {
@@ -95,9 +127,31 @@ test('CSV edits update the same linked records without duplicating or clearing u
         ->and($career->mapping->emasco_code)->toBe('2512-99')
         ->and($career->mapping->emasco_title)->toBe('Updated Developer')
         ->and($career->mapping->mapping_notes)->toBe('Keep these notes.');
-    $this->assertDatabaseCount('careers', 15);
-    $this->assertDatabaseCount('oip', 15);
-    $this->assertDatabaseCount('mappings', 15);
+    $this->assertDatabaseCount('careers', 23);
+    $this->assertDatabaseCount('oip', 23);
+    $this->assertDatabaseCount('mappings', 23);
+});
+
+test('optional CSV provenance and mapping notes are imported while blank notes preserve existing explanations', function () {
+    $row = ['15-1241.00', 'Computer Network Architects', '2523-01', 'Network Specialist', '4.04', '5.28', '2.25', '2.17', '3.20', '5.06'];
+    useCareerSeedCsv([
+        [...$row, 'User Map; release unspecified', 'Proposed duty-based correspondence.'],
+    ], includeMetadata: true);
+    $this->seed([CareerSeeder::class, OIPSeeder::class, MapSeeder::class]);
+    $career = Career::with(['interestProfile', 'mapping'])->sole();
+
+    expect($career->interestProfile->source_reference)->toBe('User Map; release unspecified')
+        ->and($career->mapping->mapping_notes)->toBe('Proposed duty-based correspondence.');
+
+    useCareerSeedCsv([[...$row, '', '']], includeMetadata: true);
+    $this->seed([CareerSeeder::class, OIPSeeder::class, MapSeeder::class]);
+    $career->refresh();
+
+    expect($career->interestProfile->source_reference)->toBe('O*NET Interests dataset')
+        ->and($career->mapping->mapping_notes)->toBe('Proposed duty-based correspondence.');
+    $this->assertDatabaseCount('careers', 1);
+    $this->assertDatabaseCount('oip', 1);
+    $this->assertDatabaseCount('mappings', 1);
 });
 
 test('invalid later CSV rows are rejected before any career records are written', function (int $column, string $value) {

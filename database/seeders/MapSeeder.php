@@ -16,10 +16,15 @@ class MapSeeder extends Seeder
     {
         foreach ($seedData->rows() as $mapping) {
             $career = Career::where('onet_soc_code', $mapping['onet_soc_code'])->firstOrFail();
+            $attributes = ['emasco_code' => $mapping['emasco_code'], 'emasco_title' => $mapping['emasco_title']];
+
+            if (array_key_exists('mapping_notes', $mapping)) {
+                $attributes['mapping_notes'] = $mapping['mapping_notes'];
+            }
 
             Mapping::updateOrCreate(
                 ['career_id' => $career->id],
-                ['emasco_code' => $mapping['emasco_code'], 'emasco_title' => $mapping['emasco_title']],
+                $attributes,
             );
         }
     }

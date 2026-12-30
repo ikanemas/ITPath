@@ -141,7 +141,7 @@ test('chat requests use the current sections and career details displayed on Mor
     expect($reference['sections'])->toHaveCount(3);
     expect(collect($reference['sections'])->firstWhere('slug', 'understanding-results')['body'])
         ->toBe('Compare all six interests when exploring careers.');
-    expect($reference['careers'])->toHaveCount(15);
+    expect($reference['careers'])->toHaveCount(23);
     $softwareDeveloper = collect($reference['careers'])->firstWhere('onet_soc_code', '15-1252.00');
     expect($softwareDeveloper)->toMatchArray([
         'name' => 'Software Developers',
@@ -149,6 +149,12 @@ test('chat requests use the current sections and career details displayed on Mor
         'emasco_code' => '2512-01',
         'emasco_title' => 'Software Developer',
         'emasco_url' => 'https://emasco.mohr.gov.my/masco/2512-01',
+    ]);
+    expect(collect($reference['careers'])->firstWhere('onet_soc_code', '15-1255.01'))->toMatchArray([
+        'name' => 'Video Game Designers',
+        'emasco_code' => '2542-01',
+        'emasco_title' => 'Game Designer (Digital)',
+        'interest_profile' => ['R' => 2.77, 'I' => 4.15, 'A' => 6.38, 'S' => 2.30, 'E' => 3.92, 'C' => 3.85],
     ]);
     $user = User::factory()->create();
     $this->actingAs($user)->get(route('information'))
@@ -938,7 +944,7 @@ test('fallback requests retain the same verified student profile and chat histor
         'high_point_code' => 'RAC',
     ]);
     expect(array_column($assessment['recommendations'], 'career_name'))
-        ->toBe(['Web and Digital Interface Designers', 'Software Developers', 'Web Developers']);
+        ->toBe(['Video Game Designers', 'Web and Digital Interface Designers', 'Computer Programmers']);
     Http::assertSentCount(2);
     Sleep::assertSleptTimes(1);
 });
@@ -948,7 +954,7 @@ test('the chatbot receives the same three ranked careers and saved fit data show
     $user = User::factory()->create();
     $attempt = Attempt::factory()->for($user)->create();
     submitChatbotAssessment($attempt, ['R' => 29, 'I' => 27, 'A' => 32, 'S' => 24, 'E' => 22, 'C' => 30]);
-    fakeGeminiReply('Your saved recommendations are Web and Digital Interface Designers, Software Developers, and Web Developers.');
+    fakeGeminiReply('Your saved recommendations are Video Game Designers, Web and Digital Interface Designers, and Computer Programmers.');
     $chat = Livewire::actingAs($user)->test('chatbot')->set('message', 'Which careers does my result recommend?')->call('sendMessage');
 
     receiveStreamedChatReply($chat);
@@ -957,20 +963,20 @@ test('the chatbot receives the same three ranked careers and saved fit data show
     Http::assertSentCount(1);
     $assessment = json_decode(Http::recorded()[0][0]['systemInstruction']['parts'][1]['text'], true)['student_assessment'];
     expect(array_column($assessment['recommendations'], 'career_name'))
-        ->toBe(['Web and Digital Interface Designers', 'Software Developers', 'Web Developers']);
+        ->toBe(['Video Game Designers', 'Web and Digital Interface Designers', 'Computer Programmers']);
     expect(array_column($assessment['recommendations'], 'rank'))->toBe([1, 2, 3]);
     expect($assessment['recommendations'][0])->toBe([
         'rank' => 1,
-        'career_name' => 'Web and Digital Interface Designers',
+        'career_name' => 'Video Game Designers',
         'correlation_score' => (float) Recommendation::where('attempt_id', $attempt->id)->where('rank', 1)->value('correlation_score'),
         'fit_category' => 'Good Fit',
-        'onet_soc_code' => '15-1255.00',
-        'emasco_code' => '2543-01',
-        'emasco_title' => 'Web Designer',
-        'career_interest_profile' => ['R' => 2.59, 'I' => 4.88, 'A' => 4.48, 'S' => 2.20, 'E' => 3.13, 'C' => 4.40],
+        'onet_soc_code' => '15-1255.01',
+        'emasco_code' => '2542-01',
+        'emasco_title' => 'Game Designer (Digital)',
+        'career_interest_profile' => ['R' => 2.77, 'I' => 4.15, 'A' => 6.38, 'S' => 2.30, 'E' => 3.92, 'C' => 3.85],
     ]);
     $this->get(route('assessment.result', $attempt))
-        ->assertSeeInOrder(['Web and Digital Interface Designers', 'Software Developers', 'Web Developers']);
+        ->assertSeeInOrder(['Video Game Designers', 'Web and Digital Interface Designers', 'Computer Programmers']);
 });
 
 test('a latest result without matches never receives recommendations from older attempts or another student', function () {
@@ -997,7 +1003,7 @@ test('a latest result without matches never receives recommendations from older 
     Http::assertSentCount(2);
     $assessments = Http::recorded()->map(fn (array $pair): array => json_decode($pair[0]['systemInstruction']['parts'][1]['text'], true)['student_assessment'])->all();
     expect(array_column($assessments[0]['recommendations'], 'career_name'))
-        ->toBe(['Web and Digital Interface Designers', 'Software Developers', 'Web Developers']);
+        ->toBe(['Video Game Designers', 'Web and Digital Interface Designers', 'Computer Programmers']);
     expect($assessments[1]['attempt_id'])->toBe($latestAttempt->id);
     expect($assessments[1]['recommendations'])->toBe([]);
 });
@@ -1017,18 +1023,18 @@ test('saved recommendations remain available when supplementary career profiles 
     Http::assertSentCount(1);
     $recommendations = json_decode(Http::recorded()[0][0]['systemInstruction']['parts'][1]['text'], true)['student_assessment']['recommendations'];
     expect(array_column($recommendations, 'career_name'))
-        ->toBe(['Web and Digital Interface Designers', 'Software Developers', 'Web Developers']);
+        ->toBe(['Video Game Designers', 'Web and Digital Interface Designers', 'Computer Programmers']);
     expect(array_column($recommendations, 'career_interest_profile'))->toBe([null, null, null]);
     expect(array_column($recommendations, 'emasco_code'))->toBe([null, null, null]);
     expect(array_column($recommendations, 'emasco_title'))->toBe([null, null, null]);
-    $this->assertDatabaseCount('recommendations', 15);
+    $this->assertDatabaseCount('recommendations', 23);
 });
 
 test('an ASE profile with only negative career correlations sends no suitable recommendations to the chatbot', function () {
     $this->seed([SFIP60Seeder::class, CareerSeeder::class, OIPSeeder::class]);
     $user = User::factory()->create();
     $attempt = Attempt::factory()->for($user)->create();
-    submitChatbotAssessment($attempt, ['R' => 0, 'I' => 0, 'A' => 30, 'S' => 40, 'E' => 20, 'C' => 0]);
+    submitChatbotAssessment($attempt, ['R' => 0, 'I' => 0, 'A' => 10, 'S' => 40, 'E' => 20, 'C' => 0]);
     fakeGeminiReply('No suitable career recommendations are available for your saved result.');
     $chat = Livewire::actingAs($user)->test('chatbot')->set('message', 'Which careers does my ASE result recommend?')->call('sendMessage');
 
@@ -1038,12 +1044,12 @@ test('an ASE profile with only negative career correlations sends no suitable re
     Http::assertSent(fn (Request $request): bool => json_decode($request['systemInstruction']['parts'][1]['text'], true)['student_assessment'] === [
         'attempt_id' => $attempt->id,
         'max_score_per_category' => 40,
-        'scores' => ['R' => 0, 'I' => 0, 'A' => 30, 'S' => 40, 'E' => 20, 'C' => 0],
+        'scores' => ['R' => 0, 'I' => 0, 'A' => 10, 'S' => 40, 'E' => 20, 'C' => 0],
         'high_point_code' => 'ASE',
         'recommendations' => [],
     ]);
     Http::assertSentCount(1);
-    $this->assertDatabaseCount('recommendations', 15);
+    $this->assertDatabaseCount('recommendations', 23);
     expect(Recommendation::where('attempt_id', $attempt->id)->pluck('fit_category')->unique()->all())->toBe(['Not Recommended']);
     $this->get(route('assessment.result', $attempt))->assertSee('No suitable career recommendations are available.');
 });
