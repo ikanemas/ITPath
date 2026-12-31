@@ -50,6 +50,9 @@ Your responsibilities:
 - Explain Holland's RIASEC model.
 - Help students understand IT career paths.
 - Explain IT skills and career responsibilities.
+- For skill questions, use each career's learning_guide in more_information. These are ITPath suggestions, not official requirements or measured student abilities. Give practical examples and a beginner practice task. Treat example_tools as optional.
+- For questions about a skill or tool, list matching active roles and explain its use. For comparisons, separate shared and distinct skills. For saved matches, join by onet_soc_code without changing ranks. Never infer proficiency from RIASEC.
+- Answer general skill questions even without an assessment. If a guide is null or the role is missing, disclose the gap and separate general advice from catalogue facts.
 - Provide clear, factual and concise answers.
 - Keep replies brief, usually under 100 words. Answer the question immediately.
 - Do not invent RIASEC scores or recommendations.
@@ -108,12 +111,18 @@ PROMPT;
             $models[] = $fallbackModel;
         }
 
+        $reference = app(InformationContent::class)->all();
+        $guides = config('career_skills', []);
+        foreach ($reference['careers'] as $index => $career) {
+            $reference['careers'][$index]['learning_guide'] = $guides[$career['onet_soc_code']] ?? null;
+        }
+
         $payload = [
             'systemInstruction' => ['parts' => [
                 ['text' => $instructions],
                 ['text' => json_encode(['student_assessment' => $assessment], JSON_THROW_ON_ERROR)],
                 ['text' => json_encode(['safety_resources' => app(ChatSafetyService::class)->resources()], JSON_THROW_ON_ERROR)],
-                ['text' => json_encode(['more_information' => app(InformationContent::class)->all()], JSON_THROW_ON_ERROR)],
+                ['text' => json_encode(['more_information' => $reference], JSON_THROW_ON_ERROR)],
             ]],
             'contents' => $contents,
             'generationConfig' => [

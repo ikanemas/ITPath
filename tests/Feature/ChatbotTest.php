@@ -142,7 +142,14 @@ test('chat requests use the current sections and career details displayed on Mor
     expect(collect($reference['sections'])->firstWhere('slug', 'understanding-results')['body'])
         ->toBe('Compare all six interests when exploring careers.');
     expect($reference['careers'])->toHaveCount(23);
+    foreach ($reference['careers'] as $entry) {
+        expect($entry['learning_guide']['skills'])->not->toBeEmpty()
+            ->and($entry['learning_guide']['example_tools'])->not->toBeEmpty();
+    }
+
     $softwareDeveloper = collect($reference['careers'])->firstWhere('onet_soc_code', '15-1252.00');
+    expect($softwareDeveloper['learning_guide']['skills'])->toContain('API design')
+        ->and($softwareDeveloper['learning_guide']['example_tools'])->toContain('Git');
     expect($softwareDeveloper)->toMatchArray([
         'name' => 'Software Developers',
         'job_scope' => 'Build applications and maintain existing software.',
