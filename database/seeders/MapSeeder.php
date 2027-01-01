@@ -15,6 +15,10 @@ class MapSeeder extends Seeder
     public function run(CareerSeedData $seedData): void
     {
         foreach ($seedData->rows() as $mapping) {
+            if ($mapping['emasco_code'] === '' && $mapping['emasco_title'] === '') {
+                continue;
+            }
+
             $career = Career::where('onet_soc_code', $mapping['onet_soc_code'])->firstOrFail();
             $attributes = ['emasco_code' => $mapping['emasco_code'], 'emasco_title' => $mapping['emasco_title']];
 

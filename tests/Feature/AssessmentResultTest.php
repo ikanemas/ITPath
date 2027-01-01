@@ -42,18 +42,18 @@ test('a completed assessment shows only its top three matching careers and their
         ->assertSee('style="width: 80%"', false)
         ->assertSee('Back to dashboard')
         ->assertSee('href="'.route('dashboard').'"', false)
-        ->assertSee('href="'.route('information').'#career-'.Career::where('onet_soc_code', '15-1255.00')->value('id').'"', false)
-        ->assertSeeInOrder(['Video Game Designers', 'Web and Digital Interface Designers', 'Computer Programmers'])
-        ->assertSee('2542-01')
-        ->assertSee('2543-01')
-        ->assertSee('2514-01')
+        ->assertSee('href="'.route('information').'#career-'.Career::where('onet_soc_code', '27-4021.00')->value('id').'"', false)
+        ->assertSeeInOrder(['Photographers', 'Special Effects Artists and Animators', 'Cartographers and Photogrammetrists'])
+        ->assertDontSee('2542-01')
+        ->assertDontSee('2543-01')
+        ->assertDontSee('2514-01')
         ->assertDontSee('Software Developers')
         ->assertDontSee('Web Developers')
         ->assertDontSee('Software Quality Assurance Analysts and Testers')
         ->assertDontSee('Computer Systems Engineers/Architects')
         ->assertDontSee('Computer and Information Systems Managers');
 
-    $this->assertDatabaseCount('recommendations', 23);
+    $this->assertDatabaseCount('recommendations', 66);
 });
 
 test('completed assessments with no recommendations display the empty message', function () {

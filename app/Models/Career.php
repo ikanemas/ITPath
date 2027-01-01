@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Career extends Model
 {
-    protected $fillable = ['name', 'onet_soc_code', 'description', 'is_active'];
+    protected $fillable = ['name', 'onet_soc_code', 'description', 'is_active', 'catalogue_group', 'selection_basis'];
 
     protected function casts(): array
     {
@@ -30,6 +30,11 @@ class Career extends Model
     public function recommendations(): HasMany
     {
         return $this->hasMany(Recommendation::class);
+    }
+
+    public function skills(): HasMany
+    {
+        return $this->hasMany(CareerSkill::class)->orderByDesc('importance')->orderByDesc('in_demand')->orderByDesc('hot_technology')->orderBy('name');
     }
 
     public function informationUrl(): string

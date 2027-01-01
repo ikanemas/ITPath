@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Career;
+use App\Models\CareerSkill;
 use App\Models\Information;
 
 class InformationContent
@@ -10,7 +11,7 @@ class InformationContent
     /**
      * @return array{sections: list<array{id: int, slug: string, title: string, body: string, items: ?array, source_url: ?string}>, careers: list<array{id: int, name: string, onet_soc_code: string, job_scope: ?string, is_active: bool, information_url: string, onet_url: string, emasco_code: ?string, emasco_title: ?string, emasco_url: ?string, interest_profile: ?array{R: float, I: float, A: float, S: float, E: float, C: float}}>}
      */
-    public function all(): array
+    public function all(bool $includeSkills = true): array
     {
         return [
             'sections' => Information::query()->inDisplayOrder()->get()
@@ -26,8 +27,8 @@ class InformationContent
                         default => null,
                     },
                 ])->all(),
-            'careers' => Career::query()->with(['mapping', 'interestProfile'])->orderBy('name')->get()
-                ->map(static function (Career $career): array {
+            'careers' => Career::query()->with($includeSkills ? ['mapping', 'interestProfile', 'skills'] : ['mapping', 'interestProfile'])->orderBy('name')->get()
+                ->map(static function (Career $career) use ($includeSkills): array {
                     $profile = $career->interestProfile;
 
                     return [
@@ -36,6 +37,8 @@ class InformationContent
                         'onet_soc_code' => $career->onet_soc_code,
                         'job_scope' => $career->description,
                         'is_active' => $career->is_active,
+                        'catalogue_group' => $career->catalogue_group,
+                        'interest_source_version' => $profile?->onet_version,
                         'information_url' => $career->informationUrl(),
                         'onet_url' => 'https://www.onetonline.org/link/summary/'.rawurlencode($career->onet_soc_code),
                         'emasco_code' => $career->mapping?->emasco_code,
@@ -49,6 +52,10 @@ class InformationContent
                             'E' => (float) $profile->enterprising,
                             'C' => (float) $profile->conventional,
                         ],
+                        ...($includeSkills ? [
+                            'occupational_skills' => $career->skills->where('kind', '!=', 'software')->map(static fn (CareerSkill $skill): array => $skill->reference())->values()->all(),
+                            'software_skills' => $career->skills->where('kind', 'software')->map(static fn (CareerSkill $skill): array => $skill->reference())->values()->all(),
+                        ] : []),
                     ];
                 })->all(),
         ];

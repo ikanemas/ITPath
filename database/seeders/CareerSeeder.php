@@ -20,6 +20,12 @@ class CareerSeeder extends Seeder
                 $attributes['description'] = $career['description'];
             }
 
+            foreach (['catalogue_group', 'selection_basis'] as $field) {
+                if (array_key_exists($field, $career)) {
+                    $attributes[$field] = $career[$field];
+                }
+            }
+
             Career::updateOrCreate(
                 ['onet_soc_code' => $career['onet_soc_code']],
                 $attributes,

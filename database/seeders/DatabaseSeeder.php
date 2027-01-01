@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
         $this->call([OIPSeeder::class]);
         $this->call([SFIP60Seeder::class]);
         $this->call([MapSeeder::class]);
+        $this->call([CareerSkillSeeder::class]);
         $this->call([InformationSeeder::class]);
 
     }

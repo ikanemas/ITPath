@@ -21,6 +21,8 @@ new class extends Component
                 $content['careers'],
                 static fn (array $career): bool => Str::contains(implode(' ', [
                     $career['name'], $career['emasco_title'], $career['onet_soc_code'], $career['emasco_code'],
+                    ...array_column($career['occupational_skills'], 'name'),
+                    ...array_column($career['software_skills'], 'name'),
                 ]), $search, ignoreCase: true),
             ));
         }
@@ -75,9 +77,10 @@ new class extends Component
 
             <div class="space-y-3 px-4 pb-6 sm:px-6">
                 <div class="mb-5">
-                    <label for="career-search" class="admin-label">Search jobs and occupations</label>
+                    <p class="text-sm text-slate-600 mb-4">Explore digital technology careers and related fields, including healthcare, engineering and digital design. Related fields may require specialist education or professional registration. RIASEC matches describe interests, not qualifications.</p>
+                    <label for="career-search" class="admin-label">Search jobs, occupations and skills</label>
                     <input id="career-search" type="search" wire:model.live.debounce.250ms="careerSearch"
-                        class="admin-input" placeholder="Job title, O*NET code or eMASCO code" maxlength="100">
+                        class="admin-input" placeholder="Job title, skill, software or occupation code" maxlength="100">
                 </div>
                 @forelse ($content['careers'] as $career)
                     <details id="career-{{ $career['id'] }}" class="career-detail scroll-mt-6" wire:key="career-detail-{{ $career['id'] }}">
@@ -87,6 +90,9 @@ new class extends Component
                         </summary>
 
                         <div class="space-y-5 px-6 pb-6">
+                            @if ($career['catalogue_group'])
+                                <p class="text-sm text-slate-600">{{ $career['catalogue_group'] }}</p>
+                            @endif
                             @unless ($career['is_active'])
                                 <p class="text-sm text-slate-500">Not currently included in new recommendations.</p>
                             @endunless
@@ -127,6 +133,7 @@ new class extends Component
                                     </dl>
                                 </div>
                             @endif
+                            <x-career-skills :career="$career" :search="$careerSearch" />
                         </div>
                     </details>
                 @empty

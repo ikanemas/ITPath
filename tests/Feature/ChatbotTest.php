@@ -141,7 +141,8 @@ test('chat requests use the current sections and career details displayed on Mor
     expect($reference['sections'])->toHaveCount(3);
     expect(collect($reference['sections'])->firstWhere('slug', 'understanding-results')['body'])
         ->toBe('Compare all six interests when exploring careers.');
-    expect($reference['careers'])->toHaveCount(23);
+    expect($reference['career_directory'])->toHaveCount(66);
+    expect($reference['careers'])->toHaveCount(1);
     $softwareDeveloper = collect($reference['careers'])->firstWhere('onet_soc_code', '15-1252.00');
     expect($softwareDeveloper)->toMatchArray([
         'name' => 'Software Developers',
@@ -150,12 +151,7 @@ test('chat requests use the current sections and career details displayed on Mor
         'emasco_title' => 'Software Developer',
         'emasco_url' => 'https://emasco.mohr.gov.my/masco/2512-01',
     ]);
-    expect(collect($reference['careers'])->firstWhere('onet_soc_code', '15-1255.01'))->toMatchArray([
-        'name' => 'Video Game Designers',
-        'emasco_code' => '2542-01',
-        'emasco_title' => 'Game Designer (Digital)',
-        'interest_profile' => ['R' => 2.77, 'I' => 4.15, 'A' => 6.38, 'S' => 2.30, 'E' => 3.92, 'C' => 3.85],
-    ]);
+    expect(collect($reference['career_directory'])->firstWhere('onet_soc_code', '15-1255.01')['name'])->toBe('Video Game Designers');
     $user = User::factory()->create();
     $this->actingAs($user)->get(route('information'))
         ->assertSee($softwareDeveloper['job_scope'])
@@ -164,7 +160,7 @@ test('chat requests use the current sections and career details displayed on Mor
     $career->update(['description' => 'Review requirements and improve application reliability.']);
     $section->update(['body' => 'Updated guidance for interpreting saved results.']);
 
-    app(GeminiService::class)->chat('What is the updated guidance?');
+    app(GeminiService::class)->chat('What is the updated guidance for software developers?');
 
     $updatedReference = json_decode(Http::recorded()[1][0]['systemInstruction']['parts'][3]['text'], true)['more_information'];
     expect(collect($updatedReference['sections'])->firstWhere('slug', 'understanding-results')['body'])
@@ -944,7 +940,7 @@ test('fallback requests retain the same verified student profile and chat histor
         'high_point_code' => 'RAC',
     ]);
     expect(array_column($assessment['recommendations'], 'career_name'))
-        ->toBe(['Video Game Designers', 'Web and Digital Interface Designers', 'Computer Programmers']);
+        ->toBe(['Photographers', 'Special Effects Artists and Animators', 'Cartographers and Photogrammetrists']);
     Http::assertSentCount(2);
     Sleep::assertSleptTimes(1);
 });
@@ -954,7 +950,7 @@ test('the chatbot receives the same three ranked careers and saved fit data show
     $user = User::factory()->create();
     $attempt = Attempt::factory()->for($user)->create();
     submitChatbotAssessment($attempt, ['R' => 29, 'I' => 27, 'A' => 32, 'S' => 24, 'E' => 22, 'C' => 30]);
-    fakeGeminiReply('Your saved recommendations are Video Game Designers, Web and Digital Interface Designers, and Computer Programmers.');
+    fakeGeminiReply('Your saved recommendations are Photographers, Special Effects Artists and Animators, and Cartographers and Photogrammetrists.');
     $chat = Livewire::actingAs($user)->test('chatbot')->set('message', 'Which careers does my result recommend?')->call('sendMessage');
 
     receiveStreamedChatReply($chat);
@@ -963,20 +959,20 @@ test('the chatbot receives the same three ranked careers and saved fit data show
     Http::assertSentCount(1);
     $assessment = json_decode(Http::recorded()[0][0]['systemInstruction']['parts'][1]['text'], true)['student_assessment'];
     expect(array_column($assessment['recommendations'], 'career_name'))
-        ->toBe(['Video Game Designers', 'Web and Digital Interface Designers', 'Computer Programmers']);
+        ->toBe(['Photographers', 'Special Effects Artists and Animators', 'Cartographers and Photogrammetrists']);
     expect(array_column($assessment['recommendations'], 'rank'))->toBe([1, 2, 3]);
     expect($assessment['recommendations'][0])->toBe([
         'rank' => 1,
-        'career_name' => 'Video Game Designers',
+        'career_name' => 'Photographers',
         'correlation_score' => (float) Recommendation::where('attempt_id', $attempt->id)->where('rank', 1)->value('correlation_score'),
-        'fit_category' => 'Good Fit',
-        'onet_soc_code' => '15-1255.01',
-        'emasco_code' => '2542-01',
-        'emasco_title' => 'Game Designer (Digital)',
-        'career_interest_profile' => ['R' => 2.77, 'I' => 4.15, 'A' => 6.38, 'S' => 2.30, 'E' => 3.92, 'C' => 3.85],
+        'fit_category' => 'Best Fit',
+        'onet_soc_code' => '27-4021.00',
+        'emasco_code' => null,
+        'emasco_title' => null,
+        'career_interest_profile' => ['R' => 5.54, 'I' => 2.18, 'A' => 5.28, 'S' => 1.94, 'E' => 2.28, 'C' => 3.35],
     ]);
     $this->get(route('assessment.result', $attempt))
-        ->assertSeeInOrder(['Video Game Designers', 'Web and Digital Interface Designers', 'Computer Programmers']);
+        ->assertSeeInOrder(['Photographers', 'Special Effects Artists and Animators', 'Cartographers and Photogrammetrists']);
 });
 
 test('a latest result without matches never receives recommendations from older attempts or another student', function () {
@@ -1003,7 +999,7 @@ test('a latest result without matches never receives recommendations from older 
     Http::assertSentCount(2);
     $assessments = Http::recorded()->map(fn (array $pair): array => json_decode($pair[0]['systemInstruction']['parts'][1]['text'], true)['student_assessment'])->all();
     expect(array_column($assessments[0]['recommendations'], 'career_name'))
-        ->toBe(['Video Game Designers', 'Web and Digital Interface Designers', 'Computer Programmers']);
+        ->toBe(['Photographers', 'Special Effects Artists and Animators', 'Cartographers and Photogrammetrists']);
     expect($assessments[1]['attempt_id'])->toBe($latestAttempt->id);
     expect($assessments[1]['recommendations'])->toBe([]);
 });
@@ -1023,15 +1019,16 @@ test('saved recommendations remain available when supplementary career profiles 
     Http::assertSentCount(1);
     $recommendations = json_decode(Http::recorded()[0][0]['systemInstruction']['parts'][1]['text'], true)['student_assessment']['recommendations'];
     expect(array_column($recommendations, 'career_name'))
-        ->toBe(['Video Game Designers', 'Web and Digital Interface Designers', 'Computer Programmers']);
+        ->toBe(['Photographers', 'Special Effects Artists and Animators', 'Cartographers and Photogrammetrists']);
     expect(array_column($recommendations, 'career_interest_profile'))->toBe([null, null, null]);
     expect(array_column($recommendations, 'emasco_code'))->toBe([null, null, null]);
     expect(array_column($recommendations, 'emasco_title'))->toBe([null, null, null]);
-    $this->assertDatabaseCount('recommendations', 23);
+    $this->assertDatabaseCount('recommendations', 66);
 });
 
 test('an ASE profile with only negative career correlations sends no suitable recommendations to the chatbot', function () {
     $this->seed([SFIP60Seeder::class, CareerSeeder::class, OIPSeeder::class]);
+    Career::where('onet_soc_code', '!=', '15-1252.00')->update(['is_active' => false]);
     $user = User::factory()->create();
     $attempt = Attempt::factory()->for($user)->create();
     submitChatbotAssessment($attempt, ['R' => 0, 'I' => 0, 'A' => 10, 'S' => 40, 'E' => 20, 'C' => 0]);
@@ -1049,7 +1046,7 @@ test('an ASE profile with only negative career correlations sends no suitable re
         'recommendations' => [],
     ]);
     Http::assertSentCount(1);
-    $this->assertDatabaseCount('recommendations', 23);
+    $this->assertDatabaseCount('recommendations', 1);
     expect(Recommendation::where('attempt_id', $attempt->id)->pluck('fit_category')->unique()->all())->toBe(['Not Recommended']);
     $this->get(route('assessment.result', $attempt))->assertSee('No suitable career recommendations are available.');
 });

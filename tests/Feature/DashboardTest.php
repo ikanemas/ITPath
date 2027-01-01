@@ -61,10 +61,10 @@ test('the dashboard displays all six scores and the same top three careers as th
         ->assertSee('aria-roledescription="carousel"', false)
         ->assertSee('aria-label="Previous career"', false)
         ->assertSee('aria-label="Next career"', false)
-        ->assertSee('href="'.route('information').'#career-'.Career::where('onet_soc_code', '15-1255.00')->value('id').'"', false)
-        ->assertSee('href="https://emasco.mohr.gov.my/masco/2543-01"', false)
-        ->assertSee('href="https://emasco.mohr.gov.my/masco/2542-01"', false)
-        ->assertSee('href="https://emasco.mohr.gov.my/masco/2514-01"', false)
+        ->assertSee('href="'.route('information').'#career-'.Career::where('onet_soc_code', '27-4021.00')->value('id').'"', false)
+        ->assertDontSee('href="https://emasco.mohr.gov.my/masco/2543-01"', false)
+        ->assertDontSee('href="https://emasco.mohr.gov.my/masco/2542-01"', false)
+        ->assertDontSee('href="https://emasco.mohr.gov.my/masco/2514-01"', false)
         ->assertDontSee('Profile correlation:')
         ->assertDontSee('Your latest assessment')
         ->assertDontSee('Your RIASEC scores')
@@ -77,10 +77,10 @@ test('the dashboard displays all six scores and the same top three careers as th
         ->assertSee(route('history'), false)
         ->assertSee(route('information'), false)
         ->assertDontSee('View full result')
-        ->assertSeeInOrder(['Video Game Designers', 'Web and Digital Interface Designers', 'Computer Programmers'])
-        ->assertSee('2542-01')
-        ->assertSee('2543-01')
-        ->assertSee('2514-01')
+        ->assertSeeInOrder(['Photographers', 'Special Effects Artists and Animators', 'Cartographers and Photogrammetrists'])
+        ->assertDontSee('2542-01')
+        ->assertDontSee('2543-01')
+        ->assertDontSee('2514-01')
         ->assertDontSee('Software Developers')
         ->assertDontSee('Web Developers')
         ->assertDontSee('Software Quality Assurance Analysts and Testers')
@@ -190,7 +190,7 @@ test('refreshing the summary replaces both scores and recommendations with the l
 
     $summary->call('$refresh')
         ->assertSee('aria-label="Realistic: 29 out of 40"', false)
-        ->assertSee('Web and Digital Interface Designers');
+        ->assertSee('Photographers');
 
     $this->travel(1)->minutes();
     $latestAttempt = Attempt::factory()->for($user)->create();
@@ -201,5 +201,5 @@ test('refreshing the summary replaces both scores and recommendations with the l
         ->assertDontSee('View full result')
         ->assertDontSee(route('assessment.result', $firstAttempt), false)
         ->assertSee('No suitable career recommendations are available.')
-        ->assertDontSee('Web and Digital Interface Designers');
+        ->assertDontSee('Photographers');
 });

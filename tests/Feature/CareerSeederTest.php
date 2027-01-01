@@ -41,25 +41,19 @@ function useCareerSeedCsv(array $rows, bool $includeJobScopes = false, bool $inc
     app()->instance(CareerSeedData::class, new CareerSeedData(Storage::disk('local')->path('careers.csv')));
 }
 
-test('the spreadsheet CSV seeds all twenty three careers with their interest profiles and mappings without duplicates', function () {
+test('the CSV seeds all sixty six careers and preserves the twenty three available mappings without duplicates', function () {
     $this->seed([CareerSeeder::class, OIPSeeder::class, MapSeeder::class]);
     $this->seed([CareerSeeder::class, OIPSeeder::class, MapSeeder::class]);
 
-    $this->assertDatabaseCount('careers', 23);
-    $this->assertDatabaseCount('oip', 23);
+    $this->assertDatabaseCount('careers', 66);
+    $this->assertDatabaseCount('oip', 66);
     $this->assertDatabaseCount('mappings', 23);
 
     foreach (Career::with(['interestProfile', 'mapping'])->get() as $career) {
         expect($career->is_active)->toBeTrue()
             ->and($career->interestProfile)->not->toBeNull()
-            ->and($career->mapping)->not->toBeNull();
-
-        if (in_array($career->onet_soc_code, ['15-1251.00', '11-3021.00'], true)) {
-            expect($career->description)->toBeNull();
-        } else {
-            expect($career->description)->toBeString()->not->toBeEmpty()
-                ->toContain("\n\nTasks / duties\n- ");
-        }
+            ->and($career->description)->toBeString()->not->toBeEmpty()
+            ->and($career->interestProfile->onet_version)->toBe('31.1');
     }
 
     $softwareDeveloper = Career::where('onet_soc_code', '15-1252.00')->firstOrFail();
@@ -93,8 +87,8 @@ test('the spreadsheet CSV seeds all twenty three careers with their interest pro
 
         expect($career->name)->toBe($name)
             ->and(array_values($career->interestProfile->only(['realistic', 'investigative', 'artistic', 'social', 'enterprising', 'conventional'])))->toBe($scores)
-            ->and($career->interestProfile->source_reference)->toContain('ITPath Development Draft1, Map', 'release unspecified')
-            ->and($career->interestProfile->onet_version)->toBeNull()
+            ->and($career->interestProfile->source_reference)->toContain('O*NET 31.1 Career Interest Types')
+            ->and($career->interestProfile->onet_version)->toBe('31.1')
             ->and($career->mapping->emasco_code)->toBe($emascoCode)
             ->and($career->mapping->emasco_title)->toBe($emascoTitle)
             ->and($career->mapping->mapping_notes)->toContain('Proposed', 'https://emasco.mohr.gov.my/');
@@ -127,8 +121,8 @@ test('CSV edits update the same linked records without duplicating or clearing u
         ->and($career->mapping->emasco_code)->toBe('2512-99')
         ->and($career->mapping->emasco_title)->toBe('Updated Developer')
         ->and($career->mapping->mapping_notes)->toBe('Keep these notes.');
-    $this->assertDatabaseCount('careers', 23);
-    $this->assertDatabaseCount('oip', 23);
+    $this->assertDatabaseCount('careers', 66);
+    $this->assertDatabaseCount('oip', 66);
     $this->assertDatabaseCount('mappings', 23);
 });
 

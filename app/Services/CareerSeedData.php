@@ -82,7 +82,7 @@ class CareerSeedData
                 $attributes["rows.{$rowNumber}.description"] = "CSV row {$rowNumber} (Job scope)";
             }
 
-            foreach (['Source reference' => 'source_reference', 'Mapping notes' => 'mapping_notes'] as $header => $field) {
+            foreach (['Source reference' => 'source_reference', 'Mapping notes' => 'mapping_notes', 'O*NET Version' => 'onet_version', 'Catalogue group' => 'catalogue_group', 'Selection basis' => 'selection_basis'] as $header => $field) {
                 $value = trim((string) ($record[$header] ?? ''));
 
                 if ($value !== '') {
@@ -96,11 +96,14 @@ class CareerSeedData
             'rows' => ['required', 'array'],
             'rows.*.onet_soc_code' => ['required', 'regex:/^\d{2}-\d{4}\.\d{2}$/', 'distinct'],
             'rows.*.name' => ['required', 'string', 'max:255'],
-            'rows.*.emasco_code' => ['required', 'regex:/^\d{4}-\d{2}$/'],
-            'rows.*.emasco_title' => ['required', 'string', 'max:255'],
+            'rows.*.emasco_code' => ['nullable', 'required_with:rows.*.emasco_title', 'regex:/^\d{4}-\d{2}$/'],
+            'rows.*.emasco_title' => ['nullable', 'required_with:rows.*.emasco_code', 'string', 'max:255'],
             'rows.*.description' => ['nullable', 'string'],
             'rows.*.source_reference' => ['sometimes', 'string', 'max:255'],
             'rows.*.mapping_notes' => ['sometimes', 'string'],
+            'rows.*.onet_version' => ['sometimes', 'string', 'max:255'],
+            'rows.*.catalogue_group' => ['sometimes', 'in:Digital technology,Related field'],
+            'rows.*.selection_basis' => ['sometimes', 'string'],
         ];
 
         foreach (['realistic', 'investigative', 'artistic', 'social', 'enterprising', 'conventional'] as $field) {

@@ -37,7 +37,7 @@ test('the directory filters career and occupation titles and codes and restores 
     $this->seed([CareerSeeder::class, MapSeeder::class]);
 
     $directory = Livewire::actingAs(User::factory()->create())->test('information')
-        ->assertSee('Search jobs and occupations');
+        ->assertSee('Search jobs, occupations and skills');
 
     foreach ([' web dev ', 'WEBSITE DEV', '15-1254', '2513-01'] as $search) {
         $directory->set('careerSearch', $search)
@@ -67,7 +67,7 @@ test('the career directory displays every career with its saved job scope codes 
         ->assertSee('href="https://www.onetonline.org/link/summary/15-1252.00"', false)
         ->assertSee('Career interest profile')
         ->assertSee('6.05')
-        ->assertSee('Job scope not available yet.');
+        ->assertDontSee('Job scope not available yet.');
 
     foreach (Career::all() as $listedCareer) {
         $response->assertSee($listedCareer->name);
