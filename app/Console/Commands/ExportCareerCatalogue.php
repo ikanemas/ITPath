@@ -31,11 +31,26 @@ class ExportCareerCatalogue extends Command
                 $data['student_tables'][$table] = ['count' => $rows->count(), 'sha256' => hash('sha256', $rows->toJson())];
             }
             $data['career_skill_count'] = Schema::hasTable('career_skills') ? DB::table('career_skills')->count() : 0;
+            $current = DB::table('careers');
+            $hasArchives = Schema::hasColumn('careers', 'deleted_at');
+            if ($hasArchives) {
+                $current->whereNull('deleted_at');
+            }
+            $data['catalogue_states'] = [
+                'active' => (clone $current)->where('is_active', true)->count(),
+                'inactive' => (clone $current)->where('is_active', false)->count(),
+                'archived' => $hasArchives ? DB::table('careers')->whereNotNull('deleted_at')->count() : 0,
+            ];
+            $activeSkills = DB::table('career_skills')->join('careers', 'careers.id', '=', 'career_skills.career_id')->where('careers.is_active', true);
+            if ($hasArchives) {
+                $activeSkills->whereNull('careers.deleted_at');
+            }
+            $data['active_career_skill_count'] = Schema::hasTable('career_skills') ? $activeSkills->count() : 0;
 
             return $data;
         });
         $counts = array_map('count', $snapshot['catalogue']);
-        $summary = ['counts' => [...$counts, 'career_skills' => $snapshot['career_skill_count']], 'student_tables' => $snapshot['student_tables']];
+        $summary = ['counts' => [...$counts, 'career_skills' => $snapshot['career_skill_count']], 'catalogue_states' => $snapshot['catalogue_states'], 'active_career_skills' => $snapshot['active_career_skill_count'], 'student_tables' => $snapshot['student_tables']];
 
         if (! $this->option('summary-only')) {
             $json = json_encode($snapshot, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

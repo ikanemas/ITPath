@@ -19,7 +19,10 @@ class MapSeeder extends Seeder
                 continue;
             }
 
-            $career = Career::where('onet_soc_code', $mapping['onet_soc_code'])->firstOrFail();
+            $career = Career::withTrashed()->where('onet_soc_code', $mapping['onet_soc_code'])->firstOrFail();
+            if ($career->trashed()) {
+                continue;
+            }
             $attributes = ['emasco_code' => $mapping['emasco_code'], 'emasco_title' => $mapping['emasco_title']];
 
             if (array_key_exists('mapping_notes', $mapping)) {

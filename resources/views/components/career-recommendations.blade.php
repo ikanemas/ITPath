@@ -60,16 +60,24 @@
     @endif
 >
     @forelse ($recommendations as $recommendation)
+        @php($careerAvailable = $recommendation->career->is_active && ! $recommendation->career->trashed())
         <li class="career-card" data-career-rank="{{ $recommendation->rank }}" wire:key="recommendation-{{ $recommendation->id }}" @if ($hasCarousel) aria-roledescription="slide" @endif>
             <div class="career-card-heading flex flex-wrap justify-between items-start gap-3">
                 <div>
                     <p class="text-sm mb-3"><x-explanation :text="'Position '.$recommendation->rank.' in the saved career recommendations.'"><span class="rank-badge">Rank #{{ $recommendation->rank }}</span></x-explanation></p>
 
                     <h3 class="text-xl font-semibold">
+                        @if ($careerAvailable)
                         <x-explanation :text="'Open the job scope and details for '.$recommendation->career->name.'.'" :focusable="false">
                             <a href="{{ $recommendation->career->informationUrl() }}" class="career-title-link">{{ $recommendation->career->name }}</a>
                         </x-explanation>
+                        @else
+                            {{ $recommendation->career->name }}
+                        @endif
                     </h3>
+                    @unless ($careerAvailable)
+                        <p class="mt-2 text-sm text-slate-500">Historical result — this career has been removed from the current catalogue.</p>
+                    @endunless
                 </div>
 
                 <x-explanation text="The saved fit category describes how closely the six interest areas align with this career."><span class="fit-badge">{{ $recommendation->fit_category }}</span></x-explanation>
@@ -88,7 +96,11 @@
                 <div class="career-card-mapping mt-3">
                     <p>
                         <strong>eMASCO:</strong>
-                        <a href="{{ $recommendation->career->informationUrl() }}" class="underline">{{ $recommendation->career->mapping->emasco_title }}</a>
+                        @if ($careerAvailable)
+                            <a href="{{ $recommendation->career->informationUrl() }}" class="underline">{{ $recommendation->career->mapping->emasco_title }}</a>
+                        @else
+                            {{ $recommendation->career->mapping->emasco_title }}
+                        @endif
                     </p>
 
                     <p class="mt-2">

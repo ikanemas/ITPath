@@ -27,7 +27,7 @@ class InformationContent
                         default => null,
                     },
                 ])->all(),
-            'careers' => Career::query()->with($includeSkills ? ['mapping', 'interestProfile', 'skills'] : ['mapping', 'interestProfile'])->orderBy('name')->get()
+            'careers' => Career::query()->where('is_active', true)->with($includeSkills ? ['mapping', 'interestProfile', 'skills'] : ['mapping', 'interestProfile'])->orderBy('name')->get()
                 ->map(static function (Career $career) use ($includeSkills): array {
                     $profile = $career->interestProfile;
 

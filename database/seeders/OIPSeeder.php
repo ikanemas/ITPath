@@ -15,7 +15,10 @@ class OIPSeeder extends Seeder
     public function run(CareerSeedData $seedData): void
     {
         foreach ($seedData->rows() as $profile) {
-            $career = Career::where('onet_soc_code', $profile['onet_soc_code'])->firstOrFail();
+            $career = Career::withTrashed()->where('onet_soc_code', $profile['onet_soc_code'])->firstOrFail();
+            if ($career->trashed()) {
+                continue;
+            }
 
             OIP::updateOrCreate(
                 ['career_id' => $career->id],

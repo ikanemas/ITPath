@@ -70,7 +70,7 @@ class CareerSkillContext
             if ($this->asksForSavedCareers($message)) {
                 return $result === null
                     ? 'No completed assessment is available. Complete the RIASEC assessment to save career recommendations, then ask about their occupational skills. RIASEC measures interests, not skill proficiency.'
-                    : 'No suitable career recommendations are saved for your current assessment. I cannot assign skills to an empty recommendation list. You can still ask about the skills of a named career in the directory.';
+                    : 'No suitable career recommendations are available in the current ITPath catalogue for this saved assessment. You can ask about the skills of a named career that is currently listed.';
             }
 
             return null;
@@ -105,7 +105,7 @@ class CareerSkillContext
             }
 
             $ids = Recommendation::query()->where('attempt_id', $result->attempt_id)->where('correlation_score', '>=', 0)->orderBy('rank')->limit(3)->pluck('career_id');
-            $byId = Career::query()->whereIn('id', $ids)->get()->keyBy('id');
+            $byId = Career::query()->where('is_active', true)->whereIn('id', $ids)->get()->keyBy('id');
             $careers = $ids->map(fn ($id) => $byId->get($id))->filter()->values();
 
             return (new \Illuminate\Database\Eloquent\Collection($careers->all()))->load('skills');
@@ -144,7 +144,7 @@ class CareerSkillContext
         $query = Str::lower($message);
         $query = str_replace(['software engineer', 'cybersecurity analyst', 'cyber security analyst'], ['software developer', 'information security analyst', 'information security analyst'], $query);
         $tokens = $this->tokens($query);
-        $scored = Career::query()->orderBy('name')->get()->map(function (Career $career) use ($query, $tokens): array {
+        $scored = Career::query()->where('is_active', true)->orderBy('name')->get()->map(function (Career $career) use ($query, $tokens): array {
             $nameTokens = $this->tokens($career->name);
             $overlap = count(array_intersect($nameTokens, $tokens));
             $score = str_contains($query, $career->onet_soc_code) ? 100 : ($overlap >= min(2, count($nameTokens)) && $overlap > 0 ? $overlap / max(1, count($nameTokens)) : 0);
@@ -182,7 +182,7 @@ class CareerSkillContext
             }
         }
 
-        $names = CareerSkill::query()->distinct()->pluck('name')->sortByDesc(fn (string $name): int => strlen($name));
+        $names = CareerSkill::query()->whereHas('career', fn ($query) => $query->where('is_active', true))->distinct()->pluck('name')->sortByDesc(fn (string $name): int => strlen($name));
         foreach ($names as $name) {
             $alias = preg_replace('/^(Microsoft|Adobe|Oracle|Google|Amazon Web Services)\s+/i', '', $name);
             foreach (array_unique([$name, $alias]) as $phrase) {
@@ -198,7 +198,7 @@ class CareerSkillContext
     /** @return list<int> */
     private function matchingSkillIds(string $term): array
     {
-        return CareerSkill::query()->where('name', 'like', '%'.$term.'%')->get(['id', 'name'])
+        return CareerSkill::query()->whereHas('career', fn ($query) => $query->where('is_active', true))->where('name', 'like', '%'.$term.'%')->get(['id', 'name'])
             ->filter(fn (CareerSkill $skill): bool => (bool) preg_match('/(?<![a-z0-9])'.preg_quote($term, '/').'(?![a-z0-9])/i', $skill->name))
             ->pluck('id')->all();
     }
